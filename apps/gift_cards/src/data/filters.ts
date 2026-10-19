@@ -1,4 +1,5 @@
 import type { FiltersInstructions } from "@commercelayer/app-elements"
+import { listableStatuses } from "#data/tabs"
 
 export const instructions: FiltersInstructions = [
   {
@@ -25,9 +26,11 @@ export const instructions: FiltersInstructions = [
   {
     label: "Status",
     type: "options",
+    // the tab owns the status, so the status field would only contradict it
+    hidden: true,
     sdk: {
       predicate: "status_in",
-      defaultOptions: ["inactive", "active", "redeemed"],
+      defaultOptions: [...listableStatuses],
     },
     render: {
       component: "inputSelect",
