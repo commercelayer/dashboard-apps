@@ -80,6 +80,7 @@ export function ResourceFinder({
         {label}
       </Label>
       <InputSelect
+        inputId="parent-resource"
         initialValues={initialValues}
         isClearable
         feedback={feedback}
