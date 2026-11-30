@@ -72,6 +72,16 @@ const en = {
         error_timeout:
           "Duplicating the order is taking longer than expected. The new order will appear in the orders list once it's ready.",
       },
+      shipments: {
+        origin: "Origin",
+        destination: "Destination",
+        tracking_number: "Tracking number",
+        total_items: "Total items",
+        estimated_arrival: "Estimated arrival",
+        delivered: "Delivered",
+        track_shipping: "Track shipping",
+        view_details: "View details",
+      },
     },
     returns: {
       details: {
