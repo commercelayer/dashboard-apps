@@ -181,7 +181,19 @@ const TrackShipping: FC<{ shipment: Shipment; parcels: Parcel[] }> = ({
 
   return (
     <div ref={triggerRef} className="flex-1 min-w-0">
-      {parcels.length === 1 && parcels[0] != null ? (
+      {parcels.length === 0 ? (
+        // kept in place, so the actions look the same on every shipment: the
+        // tracking modal has nothing to show until a parcel has a number
+        <Button
+          type="button"
+          variant="secondary"
+          fullWidth
+          alignItems="center"
+          disabled
+        >
+          {label}
+        </Button>
+      ) : parcels.length === 1 && parcels[0] != null ? (
         <Button
           type="button"
           variant="secondary"
@@ -297,41 +309,31 @@ const ShipmentContent: FC<{ shipment: Shipment; order: Order }> = ({
   const viewDetails = canAccess("shipments")
     ? navigateTo({ app: "shipments", resourceId: shipment.id })
     : null
-  const hasActions = parcelsWithTracking.length > 0 || viewDetails != null
 
   // a borderless white surface on the accordion's gray: `Card` always draws a
   // border, and an override class would lose to its own in the stylesheet order
   return (
     <div className="bg-white rounded md:rounded-md p-6">
       <ShipmentFields rows={rows} />
-      {hasActions && (
-        <>
-          <Hr className="my-6" />
-          <div className="flex flex-wrap gap-4">
-            {parcelsWithTracking.length > 0 && (
-              <TrackShipping
-                shipment={shipment}
-                parcels={parcelsWithTracking}
-              />
-            )}
-            {/* wrapped like the track button: a button's padding would count
-                toward its flex basis and make it wider than its sibling */}
-            {viewDetails != null && (
-              <div className="flex-1 min-w-0">
-                <Button
-                  variant="secondary"
-                  fullWidth
-                  alignItems="center"
-                  {...viewDetails}
-                >
-                  <Icon name="eye" size={16} aria-hidden="true" />
-                  {t("apps.orders.shipments.view_details")}
-                </Button>
-              </div>
-            )}
+      <Hr className="my-6" />
+      <div className="flex flex-wrap gap-4">
+        <TrackShipping shipment={shipment} parcels={parcelsWithTracking} />
+        {/* wrapped like the track button: a button's padding would count
+            toward its flex basis and make it wider than its sibling */}
+        {viewDetails != null && (
+          <div className="flex-1 min-w-0">
+            <Button
+              variant="secondary"
+              fullWidth
+              alignItems="center"
+              {...viewDetails}
+            >
+              <Icon name="eye" size={16} aria-hidden="true" />
+              {t("apps.orders.shipments.view_details")}
+            </Button>
           </div>
-        </>
-      )}
+        )}
+      </div>
     </div>
   )
 }
