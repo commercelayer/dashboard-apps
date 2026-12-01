@@ -82,7 +82,13 @@ export default defineConfig(() => {
             exclude: ["@commercelayer/app-elements"],
           },
           server: {
-            allowedHosts: [".commercelayer.dev"],
+            allowedHosts: [".commercelayer.dev", ".ts.net"],
+            cors: {
+              origin: [
+                /^https?:\/\/(?:(?:[^:]+\.)?localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/,
+                /^https:\/\/[^/]+\.ts\.net(?::\d+)?$/,
+              ],
+            },
             fs: {
               allow: [process.cwd(), linkedAppElements.repoRoot],
             },
