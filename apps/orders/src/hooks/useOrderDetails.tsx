@@ -21,6 +21,7 @@ export const orderIncludeAttribute = [
   "shipments.line_items", // required to check returnable items for delivered shipments
   "shipments.stock_transfers",
   "shipments.parcels",
+  "shipments.shipping_address",
   "payment_method",
   "payment_source",
   "transactions",
