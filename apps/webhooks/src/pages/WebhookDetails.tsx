@@ -91,6 +91,7 @@ export const WebhookDetails: FC = () => {
   if (canUser("update", "webhooks")) {
     actions.push({
       label: "Edit",
+      icon: "pencilSimple",
       onClick: () => {
         setLocation(appRoutes.editWebhook.makePath({ webhookId }))
       },
@@ -100,6 +101,8 @@ export const WebhookDetails: FC = () => {
   if (canUser("destroy", "webhooks")) {
     actions.push({
       label: "Delete",
+      icon: "trash",
+      variant: "danger",
       onClick: () => {
         showDeleteDialog()
       },

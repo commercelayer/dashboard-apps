@@ -14,6 +14,7 @@ import {
   useOverlay,
   useTokenProvider,
 } from "@commercelayer/app-elements"
+import type { GiftCard } from "@commercelayer/sdk"
 import { ResourceInfoBlocks } from "dashboard-apps-common/src/components/ResourceInfoBlocks"
 import { getResourceModalButton } from "dashboard-apps-common/src/helpers/resourceModal"
 import { type FC, useMemo, useState } from "react"
@@ -68,101 +69,44 @@ const GiftCardDetails: FC<PageProps<typeof appRoutes.details>> = ({
   const { show: showDeleteDialog, ConfirmDialog } = useConfirmDialog()
   const [isUpdating, setIsUpdating] = useState(false)
 
+  // the resource inspector is the only button left in the toolbar: every
+  // action on the gift card is an item of its dropdown
   const toolbarButtons = useMemo<
     NonNullable<PageHeadingProps["toolbar"]>["buttons"]
   >(() => {
-    const otherToolbarButtons = []
-    if (extras?.openResourceModal != null) {
-      const resourceInspectorButton = getResourceModalButton(
-        "gift_cards",
-        giftCardId,
-        extras,
-      )
-      otherToolbarButtons.push(resourceInspectorButton)
+    if (extras?.openResourceModal == null) {
+      return []
     }
 
-    // an expired card can't be used whatever its status: moving the expiration
-    // date forward, from Edit, is what brings it back
-    if (!canUser("update", "gift_cards") || isGiftCardExpired(giftCard)) {
-      return [...otherToolbarButtons]
-    }
-
-    if (["inactive"].includes(giftCard.status)) {
-      return [
-        {
-          label: "Activate",
-          size: "small",
-          disabled: isUpdating,
-          onClick: () => {
-            setIsUpdating(true)
-            void sdkClient.gift_cards
-              ._activate(giftCard.id, {
-                include: giftCardIncludeAttribute,
-              })
-              .then(mutateGiftCard)
-              .finally(() => {
-                setIsUpdating(false)
-              })
-          },
-        },
-        ...otherToolbarButtons,
-      ]
-    }
-
-    if (["draft"].includes(giftCard.status)) {
-      return [
-        {
-          label: "Purchase",
-          size: "small",
-          disabled: isUpdating,
-          onClick: () => {
-            setIsUpdating(true)
-            void sdkClient.gift_cards
-              ._purchase(giftCard.id, {
-                include: giftCardIncludeAttribute,
-              })
-              .then(mutateGiftCard)
-              .finally(() => {
-                setIsUpdating(false)
-              })
-          },
-        },
-        ...otherToolbarButtons,
-      ]
-    }
-
-    if (["active"].includes(giftCard.status)) {
-      return [
-        {
-          label: "Deactivate",
-          size: "small",
-          disabled: isUpdating,
-          onClick: () => {
-            setIsUpdating(true)
-            void sdkClient.gift_cards
-              ._deactivate(giftCard.id, {
-                include: giftCardIncludeAttribute,
-              })
-              .then(mutateGiftCard)
-              .finally(() => {
-                setIsUpdating(false)
-              })
-          },
-        },
-        ...otherToolbarButtons,
-      ]
-    }
-
-    return []
-  }, [giftCard, isUpdating])
+    return [getResourceModalButton("gift_cards", giftCardId, extras)]
+  }, [extras, giftCardId])
 
   const toolbarDropdownItems = useMemo<
     NonNullable<PageHeadingProps["toolbar"]>["dropdownItems"]
   >(() => {
+    const statusAction = getStatusAction(giftCard)
+
     return [
       [
+        statusAction != null &&
+          canUser("update", "gift_cards") && {
+            label: statusAction.label,
+            icon: statusAction.icon,
+            disabled: isUpdating,
+            onClick: () => {
+              setIsUpdating(true)
+              void sdkClient.gift_cards[statusAction.trigger](giftCard.id, {
+                include: giftCardIncludeAttribute,
+              })
+                .then(mutateGiftCard)
+                .finally(() => {
+                  setIsUpdating(false)
+                })
+            },
+          },
         canUser("update", "gift_cards") && {
           label: "Edit",
+          icon: "pencilSimple" as const,
           onClick: () => {
             setLocation(
               appRoutes.edit.makePath(
@@ -172,17 +116,17 @@ const GiftCardDetails: FC<PageProps<typeof appRoutes.details>> = ({
             )
           },
         },
-      ].filter((o) => o !== false),
-      [
         canUser("destroy", "gift_cards") && {
           label: "Delete",
+          icon: "trash" as const,
+          variant: "danger" as const,
           onClick: () => {
             showDeleteDialog()
           },
         },
       ].filter((o) => o !== false),
     ]
-  }, [giftCard])
+  }, [giftCard, isUpdating])
 
   if (error != null) {
     return <GenericPageNotFound />
@@ -268,3 +212,34 @@ const GiftCardDetails: FC<PageProps<typeof appRoutes.details>> = ({
 }
 
 export default GiftCardDetails
+
+interface StatusAction {
+  label: string
+  icon: "shoppingBag" | "checkCircle" | "xCircle"
+  trigger: "_purchase" | "_activate" | "_deactivate"
+}
+
+/**
+ * The action that moves the gift card to its next status. An expired card has
+ * none whatever its status: moving the expiration date forward, from Edit, is
+ * what brings it back.
+ */
+function getStatusAction(giftCard: GiftCard): StatusAction | null {
+  if (isGiftCardExpired(giftCard)) {
+    return null
+  }
+
+  if (giftCard.status === "draft") {
+    return { label: "Purchase", icon: "shoppingBag", trigger: "_purchase" }
+  }
+
+  if (giftCard.status === "inactive") {
+    return { label: "Activate", icon: "checkCircle", trigger: "_activate" }
+  }
+
+  if (giftCard.status === "active") {
+    return { label: "Deactivate", icon: "xCircle", trigger: "_deactivate" }
+  }
+
+  return null
+}

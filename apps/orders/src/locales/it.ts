@@ -56,13 +56,14 @@ const it: typeof en = {
         capture: "Cattura",
         place: "Piazza ordine",
         refund: "Rimborsa",
+        refund_payment: "Rimborsa pagamento",
         unarchive: "Ripristina",
         continue_editing: "Continua modifiche",
         finish_editing: "Finalizza",
         adjust_total: "Modifica il totale",
       },
       duplicate: {
-        action: "Duplica ordine",
+        action: "Duplica",
         title: "Duplicare questo ordine?",
         description:
           "Un nuovo ordine con lo stesso cliente, gli stessi prodotti e indirizzi si apre nell'editor, da controllare e piazzare. Questo ordine non viene modificato.",

@@ -1,4 +1,8 @@
-import type { BadgeProps, TriggerAttribute } from "@commercelayer/app-elements"
+import type {
+  BadgeProps,
+  IconProps,
+  TriggerAttribute,
+} from "@commercelayer/app-elements"
 import type {
   OrderSubscription,
   OrderSubscriptionUpdate,
@@ -39,6 +43,18 @@ export function getOrderSubscriptionTriggerActionName(
     _activate: "Activate",
     _deactivate: "Deactivate",
     _cancel: "Cancel",
+  }
+
+  return dictionary[triggerAttribute]
+}
+
+export function getOrderSubscriptionTriggerActionIcon(
+  triggerAttribute: UITriggerAttributes,
+): IconProps["name"] {
+  const dictionary: Record<typeof triggerAttribute, IconProps["name"]> = {
+    _activate: "checkCircle",
+    _deactivate: "xCircle",
+    _cancel: "xCircle",
   }
 
   return dictionary[triggerAttribute]

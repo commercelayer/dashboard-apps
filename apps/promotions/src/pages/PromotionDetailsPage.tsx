@@ -74,42 +74,38 @@ function Page(
 
   const pageTitle = promotion.name
 
+  const statusToggle = getStatusToggle(displayStatus.isEnabled)
+
+  // a single group: the toolbar dropdown has no separators, and the resource
+  // inspector is the only button left in the toolbar
   const toolbar: PageHeadingProps["toolbar"] = {
-    buttons: [
-      {
-        label: displayStatus.isEnabled ? "Disable" : "Enable",
-        size: "small",
-        onClick: () => {
-          void sdkClient[promotion.type]
-            .update({
-              id: promotion.id,
-              _disable: displayStatus.isEnabled,
-              _enable: !displayStatus.isEnabled,
-            })
-            .then(() => {
-              void mutatePromotion()
-            })
-        },
-      },
-    ],
+    buttons: [],
     dropdownItems: [
       [
         {
+          label: statusToggle.label,
+          icon: statusToggle.icon,
+          onClick: () => {
+            void sdkClient[promotion.type]
+              .update({
+                id: promotion.id,
+                _disable: displayStatus.isEnabled,
+                _enable: !displayStatus.isEnabled,
+              })
+              .then(() => {
+                void mutatePromotion()
+              })
+          },
+        },
+        {
           label: "Edit",
+          icon: "pencilSimple",
           onClick: () => {
             setLocation(
               appRoutes.editPromotion.makePath({
                 promotionId: promotion.id,
               }),
             )
-          },
-        },
-      ],
-      [
-        {
-          label: "Delete",
-          onClick: () => {
-            showDeleteDialog()
           },
         },
       ],
@@ -128,6 +124,7 @@ function Page(
   if (promotion.type === "flex_promotions") {
     toolbar.dropdownItems?.[0]?.push({
       label: "Duplicate",
+      icon: "copy",
       onClick: () => {
         void sdkClient.flex_promotions
           .create({
@@ -147,6 +144,16 @@ function Page(
       },
     })
   }
+
+  // last, after Duplicate
+  toolbar.dropdownItems?.[0]?.push({
+    label: "Delete",
+    icon: "trash",
+    variant: "danger",
+    onClick: () => {
+      showDeleteDialog()
+    },
+  })
 
   if (error != null) {
     return <GenericPageNotFound />
@@ -382,6 +389,21 @@ function CheckItem({ rule }: { rule: any }): React.JSX.Element {
       </Spacer>
     </div>
   )
+}
+
+/**
+ * The action that flips the promotion's status: an enabled promotion can be
+ * disabled, a disabled one enabled.
+ */
+function getStatusToggle(isEnabled: boolean): {
+  label: string
+  icon: "folderMinus" | "folderPlus"
+} {
+  if (isEnabled) {
+    return { label: "Disable", icon: "folderMinus" }
+  }
+
+  return { label: "Enable", icon: "folderPlus" }
 }
 
 const isGeneratedViaApi = (promotion: Promotion): boolean =>

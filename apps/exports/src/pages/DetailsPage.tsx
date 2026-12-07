@@ -251,7 +251,12 @@ function buildToolbar({
   }
 
   if ((isRunning || job.status === "interrupted") && canDestroy) {
-    actions.push({ label: "Cancel", icon: "xCircle", onClick: onCancel })
+    actions.push({
+      label: "Cancel",
+      icon: "xCircle",
+      variant: "danger",
+      onClick: onCancel,
+    })
   }
 
   if (actions.length > 0) {
