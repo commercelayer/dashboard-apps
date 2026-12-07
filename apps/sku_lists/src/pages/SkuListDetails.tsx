@@ -2,6 +2,7 @@ import {
   Alert,
   Button,
   CodeBlock,
+  type DropdownItemProps,
   EmptyState,
   Icon,
   PageHeading,
@@ -120,9 +121,11 @@ export const SkuListDetails = (): React.JSX.Element => {
   const isAutomatic =
     skuList?.manual === false && skuList.sku_code_regex != null
 
+  // a single group: the toolbar dropdown has no separators
+  const dropdownItems: DropdownItemProps[] = []
   const pageToolbar: PageHeadingProps["toolbar"] = {
     buttons: [],
-    dropdownItems: [],
+    dropdownItems: [dropdownItems],
   }
 
   const hasPublicMarkets =
@@ -136,31 +139,30 @@ export const SkuListDetails = (): React.JSX.Element => {
       : 0
 
   if (canUser("update", "sku_lists")) {
-    pageToolbar.dropdownItems?.push([
-      {
-        label: "Edit",
-        onClick: () => {
-          setLocation(
-            appRoutes.edit.makePath(
-              { skuListId },
-              new URLSearchParams(queryString).toString(),
-            ),
-          )
-        },
+    dropdownItems.push({
+      label: "Edit",
+      icon: "pencilSimple",
+      onClick: () => {
+        setLocation(
+          appRoutes.edit.makePath(
+            { skuListId },
+            new URLSearchParams(queryString).toString(),
+          ),
+        )
       },
-    ])
+    })
   }
 
   // its own group, so a divider separates the destructive action
   if (canUser("destroy", "sku_lists")) {
-    pageToolbar.dropdownItems?.push([
-      {
-        label: "Delete",
-        onClick: () => {
-          showDeleteDialog()
-        },
+    dropdownItems.push({
+      label: "Delete",
+      icon: "trash",
+      variant: "danger",
+      onClick: () => {
+        showDeleteDialog()
       },
-    ])
+    })
   }
 
   if (extras?.openResourceModal != null) {

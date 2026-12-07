@@ -2,6 +2,7 @@ import {
   Alert,
   Badge,
   Button,
+  type DropdownItemProps,
   EmptyState,
   formatDateWithPredicate,
   type PageHeadingProps,
@@ -22,6 +23,7 @@ import { SubscriptionOrders } from "#components/SubscriptionOrders"
 import { SubscriptionPayment } from "#components/SubscriptionPayment"
 import {
   getOrderSubscriptionTriggerAction,
+  getOrderSubscriptionTriggerActionIcon,
   getOrderSubscriptionTriggerActionName,
   getSubscriptionStatusBadgeVariant,
   getSubscriptionStatusName,
@@ -115,44 +117,40 @@ function SubscriptionDetails(): React.JSX.Element {
     subscription.status !== "cancelled"
   ) {
     const triggerAction = getOrderSubscriptionTriggerAction(subscription)
-    const showMainAction =
-      subscription.status === "active" ||
-      subscription.status === "inactive" ||
-      subscription.status === "pending"
+    // a single group: the toolbar dropdown has no separators, and the
+    // resource inspector is the only button left in the toolbar
+    const dropdownItems: DropdownItemProps[] = []
 
-    if (showMainAction) {
-      pageToolbar?.buttons?.push({
-        label:
-          triggerAction?.triggerAttribute != null
-            ? getOrderSubscriptionTriggerActionName(
-                triggerAction?.triggerAttribute,
-              )
-            : "",
-        size: "small",
-        variant: "primary",
+    if (triggerAction != null) {
+      dropdownItems.push({
+        label: getOrderSubscriptionTriggerActionName(
+          triggerAction.triggerAttribute,
+        ),
+        icon: getOrderSubscriptionTriggerActionIcon(
+          triggerAction.triggerAttribute,
+        ),
         onClick: () => {
-          if (triggerAction != null) {
-            void dispatch(triggerAction.triggerAttribute)
-          }
+          void dispatch(triggerAction.triggerAttribute)
         },
       })
     }
-    pageToolbar?.dropdownItems?.push([
-      {
-        label: "Edit",
-        onClick: () => {
-          setLocation(appRoutes.edit.makePath({ subscriptionId }))
-        },
+
+    dropdownItems.push({
+      label: "Edit",
+      icon: "pencilSimple",
+      onClick: () => {
+        setLocation(appRoutes.edit.makePath({ subscriptionId }))
       },
-    ])
-    pageToolbar?.dropdownItems?.push([
-      {
-        label: "Cancel subscription",
-        onClick: () => {
-          showCancelDialog()
-        },
+    })
+    dropdownItems.push({
+      label: "Cancel",
+      icon: "xCircle",
+      variant: "danger",
+      onClick: () => {
+        showCancelDialog()
       },
-    ])
+    })
+    pageToolbar?.dropdownItems?.push(dropdownItems)
   }
 
   if (extras?.openResourceModal != null) {
