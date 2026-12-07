@@ -79,20 +79,18 @@ export function getStockTransferTriggerAttributeName(
 }
 
 /**
- * The icon of a trigger in the toolbar dropdown. Start picking, Mark in transit
- * and Complete have none yet: `keep-space` keeps their labels aligned with the
- * others.
+ * The icon of a trigger in the toolbar dropdown.
  */
 export function getStockTransferTriggerAttributeIcon(
   triggerAttribute: UITriggerAttributes,
 ): DropdownItemProps["icon"] {
   const dictionary: Record<typeof triggerAttribute, DropdownItemProps["icon"]> =
     {
-      _upcoming: "keep-space",
+      _upcoming: "calendarBlank",
       _on_hold: "pause",
-      _picking: "keep-space",
-      _in_transit: "keep-space",
-      _complete: "keep-space",
+      _picking: "handGrabbing",
+      _in_transit: "truck",
+      _complete: "flagCheckered",
       _cancel: "xCircle",
     }
 

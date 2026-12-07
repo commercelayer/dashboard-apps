@@ -53,7 +53,7 @@ export function getOrderSubscriptionTriggerActionIcon(
 ): IconProps["name"] {
   const dictionary: Record<typeof triggerAttribute, IconProps["name"]> = {
     _activate: "checkCircle",
-    _deactivate: "xCircle",
+    _deactivate: "stopCircle",
     _cancel: "xCircle",
   }
 

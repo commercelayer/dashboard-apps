@@ -1,8 +1,11 @@
-import type { PageHeadingToolbarProps } from "@commercelayer/app-elements"
+import type {
+  DropdownItemProps,
+  PageHeadingToolbarProps,
+} from "@commercelayer/app-elements"
 import type { Shipment } from "@commercelayer/sdk"
 import type { FC } from "react"
 import { useTriggerAttribute } from "#hooks/useTriggerAttribute"
-import { useViewStatus } from "#hooks/useViewStatus"
+import { type Action, useViewStatus } from "#hooks/useViewStatus"
 
 export function useShipmentToolbar({ shipment }: { shipment: Shipment }): {
   props: PageHeadingToolbarProps
@@ -15,6 +18,7 @@ export function useShipmentToolbar({ shipment }: { shipment: Shipment }): {
   const dropdownItems =
     viewStatus.contextActions?.map((action) => ({
       label: action.label,
+      icon: getContextActionIcon(action.triggerAttribute),
       onClick: () => {
         if (action.triggerAttribute === "_create_parcel") {
           return
@@ -31,4 +35,22 @@ export function useShipmentToolbar({ shipment }: { shipment: Shipment }): {
       dropdownItems: [dropdownItems],
     },
   }
+}
+
+/**
+ * The icon of an action in the toolbar dropdown: Back to picking and Ready to
+ * ship are the only ones the dropdown shows.
+ */
+function getContextActionIcon(
+  triggerAttribute: Action["triggerAttribute"],
+): DropdownItemProps["icon"] {
+  if (triggerAttribute === "_picking") {
+    return "handGrabbing"
+  }
+
+  if (triggerAttribute === "_ready_to_ship") {
+    return "sealCheck"
+  }
+
+  return undefined
 }

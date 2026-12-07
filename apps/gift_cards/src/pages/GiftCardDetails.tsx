@@ -215,7 +215,7 @@ export default GiftCardDetails
 
 interface StatusAction {
   label: string
-  icon: "shoppingBag" | "checkCircle" | "xCircle"
+  icon: "shoppingBag" | "checkCircle" | "stopCircle"
   trigger: "_purchase" | "_activate" | "_deactivate"
 }
 
@@ -238,7 +238,7 @@ function getStatusAction(giftCard: GiftCard): StatusAction | null {
   }
 
   if (giftCard.status === "active") {
-    return { label: "Deactivate", icon: "xCircle", trigger: "_deactivate" }
+    return { label: "Deactivate", icon: "stopCircle", trigger: "_deactivate" }
   }
 
   return null
