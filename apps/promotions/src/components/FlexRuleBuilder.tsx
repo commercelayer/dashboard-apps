@@ -244,7 +244,6 @@ export function SectionFlexRules({
           <RuleEngine
             schemaType="order-rules"
             defaultValue={JSON.stringify(promotionRules)}
-            defaultCodeEditorVisible
             onChange={(rules) => {
               setPromotionRules(rules as PromotionRules)
             }}
