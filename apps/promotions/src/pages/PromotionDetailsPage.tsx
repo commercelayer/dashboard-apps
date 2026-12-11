@@ -7,6 +7,7 @@ import {
   CodeEditor,
   Dropdown,
   DropdownItem,
+  type DropdownItemProps,
   formatDate,
   formatDateWithPredicate,
   formatNumber,
@@ -76,40 +77,45 @@ function Page(
 
   const statusToggle = getStatusToggle(displayStatus.isEnabled)
 
+  const statusToggleItem: DropdownItemProps = {
+    label: statusToggle.label,
+    icon: statusToggle.icon,
+    onClick: () => {
+      void sdkClient[promotion.type]
+        .update({
+          id: promotion.id,
+          _disable: displayStatus.isEnabled,
+          _enable: !displayStatus.isEnabled,
+        })
+        .then(() => {
+          void mutatePromotion()
+        })
+    },
+  }
+
   // a single group: the toolbar dropdown has no separators, and the resource
   // inspector is the only button left in the toolbar
+  const dropdownItems: DropdownItemProps[] = []
+
+  if (!statusToggle.isNegative) {
+    dropdownItems.push(statusToggleItem)
+  }
+
+  dropdownItems.push({
+    label: "Edit",
+    icon: "pencilSimple",
+    onClick: () => {
+      setLocation(
+        appRoutes.editPromotion.makePath({
+          promotionId: promotion.id,
+        }),
+      )
+    },
+  })
+
   const toolbar: PageHeadingProps["toolbar"] = {
     buttons: [],
-    dropdownItems: [
-      [
-        {
-          label: statusToggle.label,
-          icon: statusToggle.icon,
-          onClick: () => {
-            void sdkClient[promotion.type]
-              .update({
-                id: promotion.id,
-                _disable: displayStatus.isEnabled,
-                _enable: !displayStatus.isEnabled,
-              })
-              .then(() => {
-                void mutatePromotion()
-              })
-          },
-        },
-        {
-          label: "Edit",
-          icon: "pencilSimple",
-          onClick: () => {
-            setLocation(
-              appRoutes.editPromotion.makePath({
-                promotionId: promotion.id,
-              }),
-            )
-          },
-        },
-      ],
-    ],
+    dropdownItems: [dropdownItems],
   }
 
   if (extras?.openResourceModal != null) {
@@ -143,6 +149,11 @@ function Page(
           })
       },
     })
+  }
+
+  // a negative action sits right above Delete
+  if (statusToggle.isNegative) {
+    toolbar.dropdownItems?.[0]?.push(statusToggleItem)
   }
 
   // last, after Duplicate
@@ -397,13 +408,15 @@ function CheckItem({ rule }: { rule: any }): React.JSX.Element {
  */
 function getStatusToggle(isEnabled: boolean): {
   label: string
-  icon: "folderMinus" | "folderPlus"
+  icon: "stopCircle" | "playCircle"
+  /** Turns the promotion off: it goes at the bottom, right above Delete. */
+  isNegative: boolean
 } {
   if (isEnabled) {
-    return { label: "Disable", icon: "folderMinus" }
+    return { label: "Disable", icon: "stopCircle", isNegative: true }
   }
 
-  return { label: "Enable", icon: "folderPlus" }
+  return { label: "Enable", icon: "playCircle", isNegative: false }
 }
 
 const isGeneratedViaApi = (promotion: Promotion): boolean =>
