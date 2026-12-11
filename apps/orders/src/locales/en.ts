@@ -77,7 +77,6 @@ const en = {
         destination: "Destination",
         tracking_number: "Tracking number",
         total_items: "Total items",
-        estimated_arrival: "Estimated arrival",
         delivered: "Delivered",
         track_shipping: "Track shipping",
         view_details: "View details",
