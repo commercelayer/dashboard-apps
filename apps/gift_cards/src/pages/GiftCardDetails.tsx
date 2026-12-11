@@ -85,25 +85,27 @@ const GiftCardDetails: FC<PageProps<typeof appRoutes.details>> = ({
     NonNullable<PageHeadingProps["toolbar"]>["dropdownItems"]
   >(() => {
     const statusAction = getStatusAction(giftCard)
+    const statusItem = statusAction != null &&
+      canUser("update", "gift_cards") && {
+        label: statusAction.label,
+        icon: statusAction.icon,
+        disabled: isUpdating,
+        onClick: () => {
+          setIsUpdating(true)
+          void sdkClient.gift_cards[statusAction.trigger](giftCard.id, {
+            include: giftCardIncludeAttribute,
+          })
+            .then(mutateGiftCard)
+            .finally(() => {
+              setIsUpdating(false)
+            })
+        },
+      }
+    const isNegativeStatusAction = statusAction?.isNegative === true
 
     return [
       [
-        statusAction != null &&
-          canUser("update", "gift_cards") && {
-            label: statusAction.label,
-            icon: statusAction.icon,
-            disabled: isUpdating,
-            onClick: () => {
-              setIsUpdating(true)
-              void sdkClient.gift_cards[statusAction.trigger](giftCard.id, {
-                include: giftCardIncludeAttribute,
-              })
-                .then(mutateGiftCard)
-                .finally(() => {
-                  setIsUpdating(false)
-                })
-            },
-          },
+        !isNegativeStatusAction && statusItem,
         canUser("update", "gift_cards") && {
           label: "Edit",
           icon: "pencilSimple" as const,
@@ -116,6 +118,8 @@ const GiftCardDetails: FC<PageProps<typeof appRoutes.details>> = ({
             )
           },
         },
+        // a negative action sits right above Delete
+        isNegativeStatusAction && statusItem,
         canUser("destroy", "gift_cards") && {
           label: "Delete",
           icon: "trash" as const,
@@ -215,8 +219,10 @@ export default GiftCardDetails
 
 interface StatusAction {
   label: string
-  icon: "shoppingBag" | "checkCircle" | "stopCircle"
+  icon: "shoppingBag" | "playCircle" | "stopCircle"
   trigger: "_purchase" | "_activate" | "_deactivate"
+  /** Turns the gift card off: it goes at the bottom, right above Delete. */
+  isNegative: boolean
 }
 
 /**
@@ -230,15 +236,30 @@ function getStatusAction(giftCard: GiftCard): StatusAction | null {
   }
 
   if (giftCard.status === "draft") {
-    return { label: "Purchase", icon: "shoppingBag", trigger: "_purchase" }
+    return {
+      label: "Purchase",
+      icon: "shoppingBag",
+      trigger: "_purchase",
+      isNegative: false,
+    }
   }
 
   if (giftCard.status === "inactive") {
-    return { label: "Activate", icon: "checkCircle", trigger: "_activate" }
+    return {
+      label: "Activate",
+      icon: "playCircle",
+      trigger: "_activate",
+      isNegative: false,
+    }
   }
 
   if (giftCard.status === "active") {
-    return { label: "Deactivate", icon: "stopCircle", trigger: "_deactivate" }
+    return {
+      label: "Deactivate",
+      icon: "stopCircle",
+      trigger: "_deactivate",
+      isNegative: true,
+    }
   }
 
   return null

@@ -19,8 +19,15 @@ import { ErrorNotFound } from "#components/ErrorNotFound"
 import { WebhookCallbacks } from "#components/WebhookCallbacks"
 import { WebhookInfos } from "#components/WebhookInfos"
 import { WebhookSharedSecret } from "#components/WebhookSharedSecret"
-import { getWebhookDisplayStatus } from "#data/dictionaries"
+import {
+  getWebhookDisplayStatus,
+  getWebhookTriggerAction,
+  getWebhookTriggerActionIcon,
+  getWebhookTriggerActionName,
+  isWebhookTriggerActionNegative,
+} from "#data/dictionaries"
 import { appRoutes } from "#data/routes"
+import { useTriggerAttribute } from "#hooks/useTriggerAttribute"
 import { useWebhookDetails } from "#hooks/useWebhookDetails"
 
 export const WebhookDetails: FC = () => {
@@ -39,6 +46,8 @@ export const WebhookDetails: FC = () => {
   )
   const { sdkClient } = useCoreSdkProvider()
   const { show: showDeleteDialog, ConfirmDialog } = useConfirmDialog()
+  const { isLoading: isTriggerLoading, dispatch: dispatchTrigger } =
+    useTriggerAttribute(webhookId)
 
   if (webhookId == null || !canUser("read", "webhooks") || error != null) {
     return (
@@ -89,6 +98,23 @@ export const WebhookDetails: FC = () => {
   >[number] = []
 
   if (canUser("update", "webhooks")) {
+    // Enable, Disable or Reset, depending on the webhook's status
+    const { triggerAttribute } = getWebhookTriggerAction(webhook)
+    const triggerItem = {
+      label: getWebhookTriggerActionName(triggerAttribute),
+      icon: getWebhookTriggerActionIcon(triggerAttribute),
+      disabled: isTriggerLoading,
+      onClick: () => {
+        void dispatchTrigger(triggerAttribute)
+      },
+    }
+    const isNegativeTriggerAction =
+      isWebhookTriggerActionNegative(triggerAttribute)
+
+    if (!isNegativeTriggerAction) {
+      actions.push(triggerItem)
+    }
+
     actions.push({
       label: "Edit",
       icon: "pencilSimple",
@@ -96,6 +122,11 @@ export const WebhookDetails: FC = () => {
         setLocation(appRoutes.editWebhook.makePath({ webhookId }))
       },
     })
+
+    // a negative action sits right above Delete
+    if (isNegativeTriggerAction) {
+      actions.push(triggerItem)
+    }
   }
 
   if (canUser("destroy", "webhooks")) {

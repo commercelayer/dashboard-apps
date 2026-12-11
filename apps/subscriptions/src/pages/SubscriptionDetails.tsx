@@ -27,6 +27,7 @@ import {
   getOrderSubscriptionTriggerActionName,
   getSubscriptionStatusBadgeVariant,
   getSubscriptionStatusName,
+  isOrderSubscriptionTriggerActionNegative,
 } from "#data/dictionaries"
 import { appRoutes } from "#data/routes"
 import { useSubscriptionDetails } from "#hooks/useSubscriptionDetails"
@@ -120,19 +121,23 @@ function SubscriptionDetails(): React.JSX.Element {
     // a single group: the toolbar dropdown has no separators, and the
     // resource inspector is the only button left in the toolbar
     const dropdownItems: DropdownItemProps[] = []
+    const triggerItem = triggerAction != null && {
+      label: getOrderSubscriptionTriggerActionName(
+        triggerAction.triggerAttribute,
+      ),
+      icon: getOrderSubscriptionTriggerActionIcon(
+        triggerAction.triggerAttribute,
+      ),
+      onClick: () => {
+        void dispatch(triggerAction.triggerAttribute)
+      },
+    }
+    const isNegativeTriggerAction =
+      triggerAction != null &&
+      isOrderSubscriptionTriggerActionNegative(triggerAction.triggerAttribute)
 
-    if (triggerAction != null) {
-      dropdownItems.push({
-        label: getOrderSubscriptionTriggerActionName(
-          triggerAction.triggerAttribute,
-        ),
-        icon: getOrderSubscriptionTriggerActionIcon(
-          triggerAction.triggerAttribute,
-        ),
-        onClick: () => {
-          void dispatch(triggerAction.triggerAttribute)
-        },
-      })
+    if (triggerItem !== false && !isNegativeTriggerAction) {
+      dropdownItems.push(triggerItem)
     }
 
     dropdownItems.push({
@@ -142,6 +147,12 @@ function SubscriptionDetails(): React.JSX.Element {
         setLocation(appRoutes.edit.makePath({ subscriptionId }))
       },
     })
+
+    // a negative action sits right above Cancel
+    if (triggerItem !== false && isNegativeTriggerAction) {
+      dropdownItems.push(triggerItem)
+    }
+
     dropdownItems.push({
       label: "Cancel",
       icon: "xCircle",

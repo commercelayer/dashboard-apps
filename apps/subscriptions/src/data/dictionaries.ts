@@ -52,7 +52,7 @@ export function getOrderSubscriptionTriggerActionIcon(
   triggerAttribute: UITriggerAttributes,
 ): IconProps["name"] {
   const dictionary: Record<typeof triggerAttribute, IconProps["name"]> = {
-    _activate: "checkCircle",
+    _activate: "playCircle",
     _deactivate: "stopCircle",
     _cancel: "xCircle",
   }
@@ -97,4 +97,14 @@ export function getSubscriptionStatusName(
     default:
       return ""
   }
+}
+
+/**
+ * A negative action turns the subscription off: the toolbar dropdown lists it
+ * at the bottom, right above Cancel.
+ */
+export function isOrderSubscriptionTriggerActionNegative(
+  triggerAttribute: UITriggerAttributes,
+): boolean {
+  return triggerAttribute === "_deactivate"
 }
