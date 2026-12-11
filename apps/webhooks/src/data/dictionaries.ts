@@ -111,3 +111,25 @@ export function getWebhookTriggerActionName(
 
   return dictionary[triggerAttribute]
 }
+
+export function getWebhookTriggerActionIcon(
+  triggerAttribute: UITriggerAttributes,
+): IconProps["name"] {
+  const dictionary: Record<typeof triggerAttribute, IconProps["name"]> = {
+    _enable: "playCircle",
+    _disable: "stopCircle",
+    _reset_circuit: "arrowClockwise",
+  }
+
+  return dictionary[triggerAttribute]
+}
+
+/**
+ * A negative action turns the webhook off: the toolbar dropdown lists it at
+ * the bottom, right above Delete.
+ */
+export function isWebhookTriggerActionNegative(
+  triggerAttribute: UITriggerAttributes,
+): boolean {
+  return triggerAttribute === "_disable"
+}

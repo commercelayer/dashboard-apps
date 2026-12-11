@@ -54,13 +54,14 @@ const en = {
         capture: "Capture",
         place: "Place order",
         refund: "Refund",
+        refund_payment: "Refund payment",
         unarchive: "Unarchive",
         continue_editing: "Continue editing",
         finish_editing: "Finish",
         adjust_total: "Adjust total",
       },
       duplicate: {
-        action: "Duplicate order",
+        action: "Duplicate",
         title: "Duplicate this order?",
         description:
           "A new order with the same customer, items and addresses opens in the editor, to be reviewed and placed. This order isn't changed.",

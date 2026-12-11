@@ -20,8 +20,11 @@ interface ViewStatus {
   title: string
   progress?: boolean
   headerAction?: Action
+  /**
+   * The buttons at the bottom of the packing list. A secondary action, like
+   * Back to picking, comes before the primary one.
+   */
   footerActions?: Action[]
-  contextActions?: Action[]
 }
 
 export function useViewStatus(shipment: Shipment): ViewStatus {
@@ -78,22 +81,25 @@ export function useViewStatus(shipment: Shipment): ViewStatus {
               : t("apps.shipments.actions.start_packing"),
             triggerAttribute: "_create_parcel",
           }
-          result.contextActions = [
+          result.footerActions = [
             {
               label: t("apps.shipments.actions.set_back_to_picking"),
+              variant: "secondary",
               triggerAttribute: "_picking",
             },
           ]
         } else {
           if (!purchased) {
             if (hasCarrierAccounts) {
-              result.contextActions = [
+              // no Back to picking here: removing the parcel, with the `x` on
+              // its card, is what takes the shipment back to picking
+              result.footerActions = [
+                // a primary action as much as Purchase labels: the shipment
+                // can be shipped with or without buying labels here
                 {
                   label: t("apps.shipments.actions.set_ready_to_ship"),
                   triggerAttribute: "_ready_to_ship",
                 },
-              ]
-              result.footerActions = [
                 {
                   label: t("apps.shipments.actions.purchase_labels"),
                   triggerAttribute: "_get_rates",
@@ -108,13 +114,12 @@ export function useViewStatus(shipment: Shipment): ViewStatus {
               ]
             }
           } else {
-            result.contextActions = [
+            result.footerActions = [
               {
                 label: t("apps.shipments.actions.set_back_to_picking"),
+                variant: "secondary",
                 triggerAttribute: "_picking",
               },
-            ]
-            result.footerActions = [
               {
                 label: t("apps.shipments.actions.set_ready_to_ship"),
                 triggerAttribute: "_ready_to_ship",
@@ -125,13 +130,12 @@ export function useViewStatus(shipment: Shipment): ViewStatus {
         break
 
       case "ready_to_ship":
-        result.contextActions = [
+        result.footerActions = [
           {
             label: t("apps.shipments.actions.set_back_to_picking"),
+            variant: "secondary",
             triggerAttribute: "_picking",
           },
-        ]
-        result.footerActions = [
           {
             label: t("apps.shipments.actions.set_shipped"),
             triggerAttribute: "_ship",
@@ -140,7 +144,6 @@ export function useViewStatus(shipment: Shipment): ViewStatus {
         break
 
       case "shipped":
-        result.contextActions = []
         result.footerActions = [
           {
             label: t("apps.shipments.actions.set_delivered"),

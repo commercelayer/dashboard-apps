@@ -1,5 +1,6 @@
 import {
   Button,
+  type DropdownItemProps,
   EmptyState,
   PageHeading,
   type PageHeadingProps,
@@ -85,37 +86,38 @@ export function PriceDetails(): React.JSX.Element {
 
   const pageTitle = price?.sku?.name
 
+  // a single group: the toolbar dropdown has no separators
+  const dropdownItems: DropdownItemProps[] = []
   const pageToolbar: PageHeadingProps["toolbar"] = {
     buttons: [],
-    dropdownItems: [],
+    dropdownItems: [dropdownItems],
   }
 
   if (canUser("update", "prices")) {
-    pageToolbar.dropdownItems?.push([
-      {
-        label: "Edit",
-        onClick: () => {
-          setLocation(
-            appRoutes.priceEdit.makePath(
-              { priceId },
-              new URLSearchParams(queryString).toString(),
-            ),
-          )
-        },
+    dropdownItems.push({
+      label: "Edit",
+      icon: "pencilSimple",
+      onClick: () => {
+        setLocation(
+          appRoutes.priceEdit.makePath(
+            { priceId },
+            new URLSearchParams(queryString).toString(),
+          ),
+        )
       },
-    ])
+    })
   }
 
   // its own group, so a divider separates the destructive action
   if (canUser("destroy", "prices")) {
-    pageToolbar.dropdownItems?.push([
-      {
-        label: "Delete",
-        onClick: () => {
-          showDeleteDialog()
-        },
+    dropdownItems.push({
+      label: "Delete",
+      icon: "trash",
+      variant: "danger",
+      onClick: () => {
+        showDeleteDialog()
       },
-    ])
+    })
   }
 
   if (extras?.openResourceModal != null) {

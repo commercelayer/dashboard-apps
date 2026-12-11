@@ -7,6 +7,7 @@ import {
   CodeEditor,
   Dropdown,
   DropdownItem,
+  type DropdownItemProps,
   formatDate,
   formatDateWithPredicate,
   formatNumber,
@@ -74,46 +75,47 @@ function Page(
 
   const pageTitle = promotion.name
 
+  const statusToggle = getStatusToggle(displayStatus.isEnabled)
+
+  const statusToggleItem: DropdownItemProps = {
+    label: statusToggle.label,
+    icon: statusToggle.icon,
+    onClick: () => {
+      void sdkClient[promotion.type]
+        .update({
+          id: promotion.id,
+          _disable: displayStatus.isEnabled,
+          _enable: !displayStatus.isEnabled,
+        })
+        .then(() => {
+          void mutatePromotion()
+        })
+    },
+  }
+
+  // a single group: the toolbar dropdown has no separators, and the resource
+  // inspector is the only button left in the toolbar
+  const dropdownItems: DropdownItemProps[] = []
+
+  if (!statusToggle.isNegative) {
+    dropdownItems.push(statusToggleItem)
+  }
+
+  dropdownItems.push({
+    label: "Edit",
+    icon: "pencilSimple",
+    onClick: () => {
+      setLocation(
+        appRoutes.editPromotion.makePath({
+          promotionId: promotion.id,
+        }),
+      )
+    },
+  })
+
   const toolbar: PageHeadingProps["toolbar"] = {
-    buttons: [
-      {
-        label: displayStatus.isEnabled ? "Disable" : "Enable",
-        size: "small",
-        onClick: () => {
-          void sdkClient[promotion.type]
-            .update({
-              id: promotion.id,
-              _disable: displayStatus.isEnabled,
-              _enable: !displayStatus.isEnabled,
-            })
-            .then(() => {
-              void mutatePromotion()
-            })
-        },
-      },
-    ],
-    dropdownItems: [
-      [
-        {
-          label: "Edit",
-          onClick: () => {
-            setLocation(
-              appRoutes.editPromotion.makePath({
-                promotionId: promotion.id,
-              }),
-            )
-          },
-        },
-      ],
-      [
-        {
-          label: "Delete",
-          onClick: () => {
-            showDeleteDialog()
-          },
-        },
-      ],
-    ],
+    buttons: [],
+    dropdownItems: [dropdownItems],
   }
 
   if (extras?.openResourceModal != null) {
@@ -128,6 +130,7 @@ function Page(
   if (promotion.type === "flex_promotions") {
     toolbar.dropdownItems?.[0]?.push({
       label: "Duplicate",
+      icon: "copy",
       onClick: () => {
         void sdkClient.flex_promotions
           .create({
@@ -147,6 +150,21 @@ function Page(
       },
     })
   }
+
+  // a negative action sits right above Delete
+  if (statusToggle.isNegative) {
+    toolbar.dropdownItems?.[0]?.push(statusToggleItem)
+  }
+
+  // last, after Duplicate
+  toolbar.dropdownItems?.[0]?.push({
+    label: "Delete",
+    icon: "trash",
+    variant: "danger",
+    onClick: () => {
+      showDeleteDialog()
+    },
+  })
 
   if (error != null) {
     return <GenericPageNotFound />
@@ -382,6 +400,23 @@ function CheckItem({ rule }: { rule: any }): React.JSX.Element {
       </Spacer>
     </div>
   )
+}
+
+/**
+ * The action that flips the promotion's status: an enabled promotion can be
+ * disabled, a disabled one enabled.
+ */
+function getStatusToggle(isEnabled: boolean): {
+  label: string
+  icon: "stopCircle" | "playCircle"
+  /** Turns the promotion off: it goes at the bottom, right above Delete. */
+  isNegative: boolean
+} {
+  if (isEnabled) {
+    return { label: "Disable", icon: "stopCircle", isNegative: true }
+  }
+
+  return { label: "Enable", icon: "playCircle", isNegative: false }
 }
 
 const isGeneratedViaApi = (promotion: Promotion): boolean =>

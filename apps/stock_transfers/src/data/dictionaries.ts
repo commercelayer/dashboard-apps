@@ -1,4 +1,7 @@
-import type { TriggerAttribute } from "@commercelayer/app-elements"
+import type {
+  DropdownItemProps,
+  TriggerAttribute,
+} from "@commercelayer/app-elements"
 import type { StockTransfer, StockTransferUpdate } from "@commercelayer/sdk"
 
 type ActionVariant = "primary" | "secondary"
@@ -73,4 +76,36 @@ export function getStockTransferTriggerAttributeName(
   }
 
   return dictionary[triggerAttribute]
+}
+
+/**
+ * The icon of a trigger in the toolbar dropdown.
+ */
+export function getStockTransferTriggerAttributeIcon(
+  triggerAttribute: UITriggerAttributes,
+): DropdownItemProps["icon"] {
+  const dictionary: Record<typeof triggerAttribute, DropdownItemProps["icon"]> =
+    {
+      _upcoming: "calendarBlank",
+      _on_hold: "pause",
+      _picking: "handGrabbing",
+      _in_transit: "truck",
+      _complete: "flagCheckered",
+      _cancel: "xCircle",
+    }
+
+  return dictionary[triggerAttribute]
+}
+
+/**
+ * Cancel is the only trigger that throws the transfer away.
+ */
+export function getStockTransferTriggerAttributeVariant(
+  triggerAttribute: UITriggerAttributes,
+): DropdownItemProps["variant"] {
+  if (triggerAttribute === "_cancel") {
+    return "danger"
+  }
+
+  return undefined
 }

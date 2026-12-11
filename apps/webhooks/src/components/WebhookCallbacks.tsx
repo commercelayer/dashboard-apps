@@ -12,7 +12,6 @@ import {
 } from "@commercelayer/app-elements"
 import type { EventCallback, Webhook } from "@commercelayer/sdk"
 import { useMemo } from "react"
-import { WebhookTriggerActionButton } from "#components/WebhookTriggerActionButton"
 import { eventCallbackStatusVariant } from "#utils/eventCallbackStatusVariant"
 
 interface Props {
@@ -20,8 +19,7 @@ interface Props {
 }
 
 /**
- * Every callback this webhook has attempted, most recent first, with the trigger
- * action (reset / enable / disable) next to the title.
+ * Every callback this webhook has attempted, most recent first.
  */
 export function WebhookCallbacks({ webhook }: Props): React.JSX.Element {
   const { user } = useTokenProvider()
@@ -86,7 +84,6 @@ export function WebhookCallbacks({ webhook }: Props): React.JSX.Element {
     <>
       <ResourceTable
         title="Callbacks"
-        actionButton={<WebhookTriggerActionButton webhook={webhook} />}
         // bordered card around the table, as the mockup has it: this list sits in
         // the middle of a page rather than being the page itself
         variant="boxed"

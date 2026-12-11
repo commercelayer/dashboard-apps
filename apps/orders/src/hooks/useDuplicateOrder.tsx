@@ -12,7 +12,7 @@ import { appRoutes } from "#data/routes"
 import { canDuplicateOrder, waitForOrderCopy } from "#utils/orderCopy"
 
 interface DuplicateOrder {
-  /** The toolbar's "Duplicate order", when the user may copy this order. */
+  /** The toolbar's "Duplicate", when the user may copy this order. */
   dropdownItem?: DropdownItemProps
   confirmDialog: React.ReactElement
 }
