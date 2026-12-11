@@ -210,6 +210,7 @@ const TrackShipping: FC<{ shipment: Shipment; parcels: Parcel[] }> = ({
         <Button
           type="button"
           variant="secondary"
+          size="small"
           fullWidth
           alignItems="center"
           disabled
@@ -220,6 +221,7 @@ const TrackShipping: FC<{ shipment: Shipment; parcels: Parcel[] }> = ({
         <Button
           type="button"
           variant="secondary"
+          size="small"
           fullWidth
           alignItems="center"
           onClick={() => {
@@ -238,6 +240,7 @@ const TrackShipping: FC<{ shipment: Shipment; parcels: Parcel[] }> = ({
             <Button
               type="button"
               variant="secondary"
+              size="small"
               fullWidth
               alignItems="center"
             >
@@ -299,10 +302,11 @@ const ShipmentContent: FC<{ shipment: Shipment; order: Order }> = ({
         t("resources.shipping_methods.name"),
         shipment.shipping_method?.name,
       ),
+      // shown even when empty, so every shipment lists the same fields
       field(
         t("apps.orders.shipments.tracking_number"),
         parcelsWithTracking.length === 0
-          ? null
+          ? "-"
           : parcelsWithTracking.map((parcel) => (
               // reversed, so the copy button sits before the number but is
               // read after it, and as the last child it drops its bottom
@@ -347,7 +351,7 @@ const ShipmentContent: FC<{ shipment: Shipment; order: Order }> = ({
   // a borderless white surface on the accordion's gray: `Card` always draws a
   // border, and an override class would lose to its own in the stylesheet order
   return (
-    <div className="bg-white rounded md:rounded-md p-6">
+    <div className="bg-white rounded p-6">
       <ShipmentFields rows={rows} />
       <Hr className="my-6" />
       <div className="flex flex-wrap gap-4">
@@ -361,6 +365,7 @@ const ShipmentContent: FC<{ shipment: Shipment; order: Order }> = ({
           <div className="flex-1 min-w-0">
             <Button
               variant="secondary"
+              size="small"
               fullWidth
               alignItems="center"
               {...viewDetails}
