@@ -79,7 +79,6 @@ const it: typeof en = {
         destination: "Destinazione",
         tracking_number: "Numero di tracking",
         total_items: "Articoli totali",
-        estimated_arrival: "Arrivo stimato",
         delivered: "Consegnata",
         track_shipping: "Traccia spedizione",
         view_details: "Vedi dettagli",

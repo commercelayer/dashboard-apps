@@ -1,9 +1,11 @@
 import {
   Accordion,
   Button,
+  CopyToClipboard,
   Dropdown,
   DropdownItem,
   formatDate,
+  getParcelTrackingDetail,
   getShipmentDisplayStatus,
   getShipmentRate,
   Hr,
@@ -17,7 +19,7 @@ import {
   useTranslation,
   withSkeletonTemplate,
 } from "@commercelayer/app-elements"
-import type { Order, Parcel, Shipment } from "@commercelayer/sdk"
+import type { Address, Order, Parcel, Shipment } from "@commercelayer/sdk"
 import { type FC, type ReactNode, useEffect, useRef, useState } from "react"
 import type { SetNonNullable, SetRequired } from "type-fest"
 
@@ -56,6 +58,26 @@ function getParcelsWithTracking(shipment: Shipment): Parcel[] {
   return shipment.parcels?.filter((parcel) => parcel.tracking_number) ?? []
 }
 
+/**
+ * Only these parcels have something to show in the tracking modal: without
+ * events from the carrier, every field in it would read N/A.
+ */
+function hasTrackingEvents(parcel: Parcel): boolean {
+  return getParcelTrackingDetail(parcel) != null
+}
+
+/**
+ * `Milan (IT)`, or whichever of the two parts the address has.
+ */
+function formatDestination(address?: Address | null): string | null {
+  const city = address?.city
+  const country = address?.country_code
+  if (city != null && city !== "" && country != null && country !== "") {
+    return `${city} (${country})`
+  }
+  return city || country || null
+}
+
 const ShipmentHeader: FC<{ shipment: Shipment }> = ({ shipment }) => {
   const { t } = useTranslation()
   const { user } = useTokenProvider()
@@ -80,6 +102,7 @@ const ShipmentHeader: FC<{ shipment: Shipment }> = ({ shipment }) => {
         />
       </span>{" "}
       <Text size="small" variant="info" className="block mt-1">
+        {t("common.updated")}{" "}
         {formatDate({
           format: "full",
           isoDate: shipment.updated_at,
@@ -174,7 +197,7 @@ const TrackShipping: FC<{ shipment: Shipment; parcels: Parcel[] }> = ({
 
   const label = (
     <>
-      <Icon name="packageIcon" size={16} aria-hidden="true" />
+      <Icon name="mapPin" size={16} aria-hidden="true" />
       {t("apps.orders.shipments.track_shipping")}
     </>
   )
@@ -182,11 +205,12 @@ const TrackShipping: FC<{ shipment: Shipment; parcels: Parcel[] }> = ({
   return (
     <div ref={triggerRef} className="flex-1 min-w-0">
       {parcels.length === 0 ? (
-        // kept in place, so the actions look the same on every shipment: the
-        // tracking modal has nothing to show until a parcel has a number
+        // kept in place, so the actions look the same on every shipment; the
+        // tracking number can still be read and copied from the fields above
         <Button
           type="button"
           variant="secondary"
+          size="small"
           fullWidth
           alignItems="center"
           disabled
@@ -197,6 +221,7 @@ const TrackShipping: FC<{ shipment: Shipment; parcels: Parcel[] }> = ({
         <Button
           type="button"
           variant="secondary"
+          size="small"
           fullWidth
           alignItems="center"
           onClick={() => {
@@ -215,6 +240,7 @@ const TrackShipping: FC<{ shipment: Shipment; parcels: Parcel[] }> = ({
             <Button
               type="button"
               variant="secondary"
+              size="small"
               fullWidth
               alignItems="center"
             >
@@ -252,10 +278,9 @@ const ShipmentContent: FC<{ shipment: Shipment; order: Order }> = ({
   const { navigateTo } = useAppLinking()
 
   const parcelsWithTracking = getParcelsWithTracking(shipment)
-  const shippingAddress = shipment.shipping_address ?? order.shipping_address
-  const destination = [shippingAddress?.city, shippingAddress?.state_code]
-    .filter((part) => part != null && part !== "")
-    .join(", ")
+  const destination = formatDestination(
+    shipment.shipping_address ?? order.shipping_address,
+  )
 
   // once delivered, the actual date replaces the carrier's estimate
   const isDelivered =
@@ -277,14 +302,27 @@ const ShipmentContent: FC<{ shipment: Shipment; order: Order }> = ({
         t("resources.shipping_methods.name"),
         shipment.shipping_method?.name,
       ),
+      // shown even when empty, so every shipment lists the same fields
       field(
         t("apps.orders.shipments.tracking_number"),
         parcelsWithTracking.length === 0
-          ? null
+          ? "-"
           : parcelsWithTracking.map((parcel) => (
-              <span key={parcel.id} className="block break-all">
-                {parcel.tracking_number}
-              </span>
+              // reversed, so the copy button sits before the number but is
+              // read after it, and as the last child it drops its bottom
+              // border; through `style`, as the class is not in the stylesheet
+              <div
+                key={parcel.id}
+                className="flex items-center gap-2"
+                style={{ flexDirection: "row-reverse" }}
+              >
+                <span className="break-all">{parcel.tracking_number}</span>
+                <CopyToClipboard
+                  value={parcel.tracking_number ?? undefined}
+                  showValue={false}
+                  className="shrink-0"
+                />
+              </div>
             )),
       ),
     ],
@@ -293,7 +331,7 @@ const ShipmentContent: FC<{ shipment: Shipment; order: Order }> = ({
       field(
         isDelivered
           ? t("apps.orders.shipments.delivered")
-          : t("apps.orders.shipments.estimated_arrival"),
+          : t("common.estimated_delivery"),
         arrivalDate == null
           ? null
           : formatDate({
@@ -313,22 +351,25 @@ const ShipmentContent: FC<{ shipment: Shipment; order: Order }> = ({
   // a borderless white surface on the accordion's gray: `Card` always draws a
   // border, and an override class would lose to its own in the stylesheet order
   return (
-    <div className="bg-white rounded md:rounded-md p-6">
+    <div className="bg-white rounded p-6">
       <ShipmentFields rows={rows} />
       <Hr className="my-6" />
       <div className="flex flex-wrap gap-4">
-        <TrackShipping shipment={shipment} parcels={parcelsWithTracking} />
+        <TrackShipping
+          shipment={shipment}
+          parcels={parcelsWithTracking.filter(hasTrackingEvents)}
+        />
         {/* wrapped like the track button: a button's padding would count
             toward its flex basis and make it wider than its sibling */}
         {viewDetails != null && (
           <div className="flex-1 min-w-0">
             <Button
               variant="secondary"
+              size="small"
               fullWidth
               alignItems="center"
               {...viewDetails}
             >
-              <Icon name="eye" size={16} aria-hidden="true" />
               {t("apps.orders.shipments.view_details")}
             </Button>
           </div>
