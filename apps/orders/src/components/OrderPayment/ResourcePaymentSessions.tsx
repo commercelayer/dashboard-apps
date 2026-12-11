@@ -143,7 +143,7 @@ function PaymentLinkRow({
         <div>
           <div className="flex items-center gap-2">
             {/* An empty description comes back as "". */}
-            <Text weight="bold">
+            <Text weight="semibold">
               {link.name == null || link.name === ""
                 ? "Payment link"
                 : link.name}
@@ -162,7 +162,7 @@ function PaymentLinkRow({
           </Text>
         </div>
         <div className="flex items-center gap-4">
-          <Text weight="semibold">{link.formatted_amount}</Text>
+          <Text weight="medium">{link.formatted_amount}</Text>
           <Dropdown
             dropdownLabel={<Icon name="dotsThree" size="24" />}
             dropdownItems={dropdownItems}
@@ -251,7 +251,7 @@ function PaymentSessionRowContent({
       >
         <div>
           <div className="flex items-center gap-2">
-            <Text weight="bold">
+            <Text weight="semibold">
               {label}
               {last4 != null && <span className="font-normal"> ··{last4}</span>}
             </Text>
@@ -276,7 +276,7 @@ function PaymentSessionRowContent({
         </div>
         <div className="flex items-center gap-4">
           <div className="text-right">
-            <Text tag="div" weight="semibold">
+            <Text tag="div" weight="medium">
               {session.formatted_amount}
             </Text>
             {/* The session amount never changes; these lines show what actually moved. */}
