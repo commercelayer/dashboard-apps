@@ -381,6 +381,23 @@ describe("getPaymentWalletDisplay", () => {
     expect(settingLabel).toBe("Checkout.com")
   })
 
+  test("recognizes a PayPal account, which has no card", () => {
+    const { logoSrc, label, last4, settingLabel } = getPaymentWalletDisplay(
+      makeWallet({
+        settingType,
+        paymentData: {
+          email_address: "payer@example.com",
+          account_id: "ABC123",
+        },
+      }),
+    )
+
+    expect(logoSrc).toContain("paypal")
+    expect(label).toBe("PayPal")
+    expect(last4).toBeUndefined()
+    expect(settingLabel).toBe("PayPal")
+  })
+
   test("reads a Checkout.com card that spells it `last_4`", () => {
     const { label, last4 } = getPaymentWalletDisplay(
       makeWallet({
