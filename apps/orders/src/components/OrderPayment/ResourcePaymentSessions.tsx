@@ -10,6 +10,7 @@ import {
   Text,
   Tooltip,
   useTokenProvider,
+  useTranslation,
 } from "@commercelayer/app-elements"
 import type {
   PaymentLink,
@@ -20,6 +21,7 @@ import {
   getPaymentSessionDisplay,
   getPaymentSettingDisplay,
 } from "dashboard-apps-common/src/helpers/paymentDisplay"
+import lowerFirst from "lodash-es/lowerFirst"
 import { usePaymentLinkActions } from "#components/OrderPayment/hooks/usePaymentLinkActions"
 import { usePaymentLinkDetailsModal } from "#components/OrderPayment/hooks/usePaymentLinkDetailsModal"
 import { usePaymentSessionActions } from "#components/OrderPayment/hooks/usePaymentSessionActions"
@@ -126,6 +128,7 @@ function PaymentLinkRow({
   onChange,
   isLast,
 }: PaymentLinkRowProps) {
+  const { t } = useTranslation()
   const { user } = useTokenProvider()
   const { dropdownItems, dialogs } = usePaymentLinkActions({ link, onChange })
   // The gateway: no instrument is chosen yet.
@@ -153,12 +156,15 @@ function PaymentLinkRow({
             </Badge>
           </div>
           <Text variant="info" size="small">
-            {formatDate({
-              format: "full",
-              isoDate: link.created_at,
-              timezone: user?.timezone,
-              locale: user?.locale,
-            })}
+            {t("common.updated")}{" "}
+            {lowerFirst(
+              formatDate({
+                format: "full",
+                isoDate: link.updated_at,
+                timezone: user?.timezone,
+                locale: user?.locale,
+              }),
+            )}
           </Text>
         </div>
         <div className="flex items-center gap-4">
@@ -222,6 +228,7 @@ function PaymentSessionRowContent({
   onChange,
   isLast,
 }: PaymentSessionRowProps & { onViewPaymentLink?: () => void }) {
+  const { t } = useTranslation()
   const { user } = useTokenProvider()
   const capturedAmount = getCapturedAmount(session)
   const refundedAmount = getRefundedAmount(session)
@@ -266,12 +273,15 @@ function PaymentSessionRowContent({
             </Badge>
           </div>
           <Text variant="info" size="small">
-            {formatDate({
-              format: "full",
-              isoDate: session.created_at,
-              timezone: user?.timezone,
-              locale: user?.locale,
-            })}
+            {t("common.updated")}{" "}
+            {lowerFirst(
+              formatDate({
+                format: "full",
+                isoDate: session.updated_at,
+                timezone: user?.timezone,
+                locale: user?.locale,
+              }),
+            )}
           </Text>
         </div>
         <div className="flex items-center gap-4">

@@ -20,6 +20,7 @@ import {
   withSkeletonTemplate,
 } from "@commercelayer/app-elements"
 import type { Address, Order, Parcel, Shipment } from "@commercelayer/sdk"
+import lowerFirst from "lodash-es/lowerFirst"
 import { type FC, type ReactNode, useEffect, useRef, useState } from "react"
 import type { SetNonNullable, SetRequired } from "type-fest"
 
@@ -101,14 +102,16 @@ const ShipmentHeader: FC<{ shipment: Shipment }> = ({ shipment }) => {
           )}
         />
       </span>{" "}
-      <Text size="small" variant="info" className="block mt-1">
+      <Text size="small" variant="info" className="block">
         {t("common.updated")}{" "}
-        {formatDate({
-          format: "full",
-          isoDate: shipment.updated_at,
-          timezone: user?.timezone,
-          locale: user?.locale,
-        })}
+        {lowerFirst(
+          formatDate({
+            format: "full",
+            isoDate: shipment.updated_at,
+            timezone: user?.timezone,
+            locale: user?.locale,
+          }),
+        )}
       </Text>
     </span>
   )
