@@ -60,6 +60,7 @@ const it: typeof en = {
         continue_editing: "Continua modifiche",
         finish_editing: "Finalizza",
         adjust_total: "Modifica il totale",
+        view_details: "Vedi dettagli",
       },
       duplicate: {
         action: "Duplica ordine",
@@ -79,10 +80,8 @@ const it: typeof en = {
         destination: "Destinazione",
         tracking_number: "Numero di tracking",
         total_items: "Articoli totali",
-        estimated_arrival: "Arrivo stimato",
         delivered: "Consegnata",
         track_shipping: "Traccia spedizione",
-        view_details: "Vedi dettagli",
       },
     },
     returns: {

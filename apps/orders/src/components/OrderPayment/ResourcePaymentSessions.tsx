@@ -10,6 +10,7 @@ import {
   Text,
   Tooltip,
   useTokenProvider,
+  useTranslation,
 } from "@commercelayer/app-elements"
 import type {
   PaymentLink,
@@ -20,6 +21,7 @@ import {
   getPaymentSessionDisplay,
   getPaymentSettingDisplay,
 } from "dashboard-apps-common/src/helpers/paymentDisplay"
+import lowerFirst from "lodash-es/lowerFirst"
 import { usePaymentLinkActions } from "#components/OrderPayment/hooks/usePaymentLinkActions"
 import { usePaymentLinkDetailsModal } from "#components/OrderPayment/hooks/usePaymentLinkDetailsModal"
 import { usePaymentSessionActions } from "#components/OrderPayment/hooks/usePaymentSessionActions"
@@ -126,6 +128,7 @@ function PaymentLinkRow({
   onChange,
   isLast,
 }: PaymentLinkRowProps) {
+  const { t } = useTranslation()
   const { user } = useTokenProvider()
   const { dropdownItems, dialogs } = usePaymentLinkActions({ link, onChange })
   // The gateway: no instrument is chosen yet.
@@ -143,7 +146,7 @@ function PaymentLinkRow({
         <div>
           <div className="flex items-center gap-2">
             {/* An empty description comes back as "". */}
-            <Text weight="bold">
+            <Text weight="semibold">
               {link.name == null || link.name === ""
                 ? "Payment link"
                 : link.name}
@@ -153,16 +156,19 @@ function PaymentLinkRow({
             </Badge>
           </div>
           <Text variant="info" size="small">
-            {formatDate({
-              format: "full",
-              isoDate: link.created_at,
-              timezone: user?.timezone,
-              locale: user?.locale,
-            })}
+            {t("common.updated")}{" "}
+            {lowerFirst(
+              formatDate({
+                format: "full",
+                isoDate: link.updated_at,
+                timezone: user?.timezone,
+                locale: user?.locale,
+              }),
+            )}
           </Text>
         </div>
         <div className="flex items-center gap-4">
-          <Text weight="semibold">{link.formatted_amount}</Text>
+          <Text weight="medium">{link.formatted_amount}</Text>
           <Dropdown
             dropdownLabel={<Icon name="dotsThree" size="24" />}
             dropdownItems={dropdownItems}
@@ -222,6 +228,7 @@ function PaymentSessionRowContent({
   onChange,
   isLast,
 }: PaymentSessionRowProps & { onViewPaymentLink?: () => void }) {
+  const { t } = useTranslation()
   const { user } = useTokenProvider()
   const capturedAmount = getCapturedAmount(session)
   const refundedAmount = getRefundedAmount(session)
@@ -251,7 +258,7 @@ function PaymentSessionRowContent({
       >
         <div>
           <div className="flex items-center gap-2">
-            <Text weight="bold">
+            <Text weight="semibold">
               {label}
               {last4 != null && <span className="font-normal"> ··{last4}</span>}
             </Text>
@@ -266,17 +273,20 @@ function PaymentSessionRowContent({
             </Badge>
           </div>
           <Text variant="info" size="small">
-            {formatDate({
-              format: "full",
-              isoDate: session.created_at,
-              timezone: user?.timezone,
-              locale: user?.locale,
-            })}
+            {t("common.updated")}{" "}
+            {lowerFirst(
+              formatDate({
+                format: "full",
+                isoDate: session.updated_at,
+                timezone: user?.timezone,
+                locale: user?.locale,
+              }),
+            )}
           </Text>
         </div>
         <div className="flex items-center gap-4">
           <div className="text-right">
-            <Text tag="div" weight="semibold">
+            <Text tag="div" weight="medium">
               {session.formatted_amount}
             </Text>
             {/* The session amount never changes; these lines show what actually moved. */}
