@@ -58,6 +58,7 @@ const en = {
         continue_editing: "Continue editing",
         finish_editing: "Finish",
         adjust_total: "Adjust total",
+        view_details: "View details",
       },
       duplicate: {
         action: "Duplicate order",
@@ -79,7 +80,6 @@ const en = {
         total_items: "Total items",
         delivered: "Delivered",
         track_shipping: "Track shipping",
-        view_details: "View details",
       },
     },
     returns: {

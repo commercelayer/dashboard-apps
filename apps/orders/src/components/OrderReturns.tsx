@@ -41,7 +41,7 @@ const ReturnListItem: FC<{ returnObj: Return; isLast: boolean }> = ({
   const { navigateTo } = useAppLinking()
   const displayStatus = getReturnDisplayStatus(returnObj)
 
-  const navigateToReturn = canAccess("customers")
+  const navigateToReturn = canAccess("returns")
     ? navigateTo({
         app: "returns",
         resourceId: returnObj.id,
@@ -74,7 +74,7 @@ const ReturnListItem: FC<{ returnObj: Return; isLast: boolean }> = ({
           dropdownLabel={<Icon name="dotsThree" size="24" />}
           dropdownItems={
             <DropdownItem
-              label="View details"
+              label={t("apps.orders.actions.view_details")}
               icon="eye"
               {...navigateToReturn}
             />

@@ -373,7 +373,7 @@ const ShipmentContent: FC<{ shipment: Shipment; order: Order }> = ({
               alignItems="center"
               {...viewDetails}
             >
-              {t("apps.orders.shipments.view_details")}
+              {t("apps.orders.actions.view_details")}
             </Button>
           </div>
         )}
