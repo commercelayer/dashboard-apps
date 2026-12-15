@@ -17,11 +17,13 @@ import {
 import type { Parcel, Shipment, StockTransfer } from "@commercelayer/sdk"
 import sumBy from "lodash-es/sumBy"
 import { type FC, type ReactNode, useState } from "react"
+import { PackedParcels } from "#components/PackedParcels"
 import { ParcelEntry } from "#components/ParcelEntry"
 import { ParcelModal } from "#components/ParcelModal"
+import { PurchaseLabelsModal } from "#components/PurchaseLabelsModal"
 import { ShipmentFooter } from "#components/ShipmentFooter"
-import { ShipmentParcels } from "#components/ShipmentParcels"
 import { getSortedParcels } from "#data/parcels"
+import { useLabelPurchase } from "#hooks/useLabelPurchase"
 import { usePickingList } from "#hooks/usePickingList"
 import { useShipmentDetails } from "#hooks/useShipmentDetails"
 import { useStockTransfersList } from "#hooks/useStockTransfersList"
@@ -43,6 +45,10 @@ export const ShipmentItemsBox = withSkeletonTemplate<Props>(
       parcel?: Parcel
       key: number
     }>()
+    const [showPurchaseLabels, setShowPurchaseLabels] = useState(false)
+    // kept here, not in the modal: closing the modal leaves the purchase
+    // running, and it still moves the shipment on when it ends
+    const labelPurchase = useLabelPurchase(shipment)
 
     if (isLoading === true) {
       return null
@@ -60,7 +66,20 @@ export const ShipmentItemsBox = withSkeletonTemplate<Props>(
           onCreateParcel={() => {
             openParcelForm()
           }}
+          onPurchaseLabels={() => {
+            labelPurchase.reset()
+            setShowPurchaseLabels(true)
+          }}
         />
+        {showPurchaseLabels && (
+          <PurchaseLabelsModal
+            shipment={shipment}
+            labelPurchase={labelPurchase}
+            onClose={() => {
+              setShowPurchaseLabels(false)
+            }}
+          />
+        )}
         {parcelForm != null && (
           <ParcelModal
             key={parcelForm.key}
@@ -262,7 +281,7 @@ const PackedList: FC<{ shipment: Shipment }> = ({ shipment }) => {
   const items = shipment.stock_line_items ?? []
 
   if ((shipment.parcels?.length ?? 0) > 0) {
-    return <ShipmentParcels shipment={shipment} />
+    return <PackedParcels shipment={shipment} />
   }
 
   if (items.length === 0) {
