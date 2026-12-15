@@ -7,6 +7,41 @@ const it: typeof en = {
         status: "Stato spedizione",
       },
       details: {
+        items: "Articoli",
+        to_pick: "Da prelevare",
+        arriving: "In arrivo",
+        to_pack: "Da imballare",
+        packed_items: "Articoli imballati",
+        shipped_items: "Articoli spediti",
+        no_items: "Nessun articolo trovato",
+        all_stock_transfers_cancelled:
+          "Tutti i trasferimenti di magazzino sono stati annullati",
+        waiting_for_stock_transfer:
+          "In attesa del trasferimento di magazzino #{{number}}",
+        waiting_for_stock_transfers:
+          "In attesa di {{count}} trasferimenti di magazzino",
+        waiting_for_stock_transfers_note:
+          "Disponibile quando tutti i trasferimenti di magazzino sono completati",
+        pack_all_to_purchase_labels:
+          "Imballa tutti gli articoli per acquistare le etichette",
+        pack_all_to_mark_ready_to_ship:
+          "Imballa tutti gli articoli per segnarla come pronta per la spedizione",
+        transfer_number: "Trasferimento #{{number}}",
+        transfer_upcoming_from: "In arrivo da {{location}}",
+        transfer_on_hold_at: "In attesa presso {{location}}",
+        transfer_picking_at: "In prelievo presso {{location}}",
+        transfer_in_transit_from: "In transito da {{location}}",
+        back_to_picking_title: "Tornare al prelievo?",
+        back_to_picking_description:
+          "Tutti i colli vengono rimossi e i loro articoli tornano nella lista di prelievo.",
+        labels_not_voided: "Le etichette acquistate non vengono annullate.",
+        remove_parcel_title: "Rimuovere il collo?",
+        remove_parcel_description:
+          "I suoi articoli tornano nella lista da imballare.",
+        status_change_failed: "Impossibile cambiare lo stato della spedizione",
+        tracking_number_updated: "Numero di tracking aggiornato",
+        tracking_number_update_failed:
+          "Impossibile aggiornare il numero di tracking",
         label_already_purchased: "Etichetta già acquistata",
         get_rates_error: "Errore nel recupero delle tariffe",
         purchase_label_error:
@@ -25,12 +60,14 @@ const it: typeof en = {
         packing: "Da imballare",
       },
       actions: {
+        create_parcel: "Crea collo",
+        remove_parcel: "Rimuovi collo",
         put_on_hold: "Metti in sospeso",
         start_picking: "Inizia prelievo",
         start_packing: "Inizia imballaggio",
         continue_packing: "Continua imballaggio",
         set_back_to_picking: "Torna in stato prelievo",
-        set_ready_to_ship: "Pronto per la spedizione",
+        set_ready_to_ship: "Segna come pronto per la spedizione",
         set_shipped: "Segna come spedito",
         set_delivered: "Segna come consegnato",
         purchase_label: "Acquista etichetta",
