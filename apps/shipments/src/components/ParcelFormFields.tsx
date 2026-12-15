@@ -52,7 +52,9 @@ export const ParcelFieldPackage: FC<{
 }> = ({ stockLocationId, defaultPackageId }) => {
   const { t } = useTranslation()
   const { sdkClient } = useCoreSdkProvider()
-  const { setValue, getValues } = useFormContext<PackingFormDefaultValues>()
+  const { setValue, getValues, watch } =
+    useFormContext<PackingFormDefaultValues>()
+  const packageId = watch("packageId")
   const { packages, isLoading } = usePackages(stockLocationId)
   const options = useMemo(() => packages.map(toPackageOption), [packages])
   const hasMorePages = (packages.meta?.pageCount ?? 1) > 1
@@ -62,11 +64,11 @@ export const ParcelFieldPackage: FC<{
       if (isLoading || getValues("packageId") != null) {
         return
       }
-      const packageId =
+      const defaultId =
         packages.find((item) => item.id === defaultPackageId)?.id ??
         packages[0]?.id
-      if (packageId != null) {
-        setValue("packageId", packageId)
+      if (defaultId != null) {
+        setValue("packageId", defaultId)
       }
     },
     [packages, isLoading],
@@ -80,6 +82,9 @@ export const ParcelFieldPackage: FC<{
 
   return (
     <HookedInputSelect
+      // the select can miss a value set after its first render, such as the
+      // default package once the list arrives: remounting it shows the value
+      key={packageId ?? "none"}
       name="packageId"
       label={t("resources.packages.name")}
       placeholder={t("apps.shipments.form.select_package")}
