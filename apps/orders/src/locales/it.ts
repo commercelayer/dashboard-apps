@@ -79,9 +79,18 @@ const it: typeof en = {
         origin: "Origine",
         destination: "Destinazione",
         tracking_number: "Numero di tracking",
-        total_items: "Articoli totali",
-        delivered: "Consegnata",
-        track_shipping: "Traccia spedizione",
+        tracking_number_other: "Numeri di tracking",
+        more_tracking_numbers: "+{{count}} altri",
+        items: "Articoli",
+        parcels_count: "{{count}} collo",
+        parcels_count_other: "{{count}} colli",
+        shipped_on: "Spedita il",
+        delivered_on: "Consegnata il",
+        track: "Traccia",
+        waiting_for_stock_transfer:
+          "In attesa del trasferimento di magazzino #{{number}}",
+        waiting_for_stock_transfers:
+          "In attesa di {{count}} trasferimenti di magazzino",
       },
     },
     returns: {

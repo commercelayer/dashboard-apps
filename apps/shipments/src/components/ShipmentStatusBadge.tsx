@@ -6,11 +6,6 @@ import type { Shipment } from "@commercelayer/sdk"
 
 interface Props {
   shipment: Shipment
-  /**
-   * `true` when the shipment is held by stock transfers that are still open: the
-   * display status then reads as awaiting them, rather than as a plain hold.
-   */
-  awaitingStockTransfer?: boolean
   className?: string
 }
 
@@ -18,16 +13,19 @@ interface Props {
  * The shipment's display status, as a badge.
  *
  * Shared by the page title, the Status column and — on mobile, where that column
- * is hidden — the name cell, so the three can never drift apart.
+ * is hidden — the name cell, so the three can never drift apart. A shipment held
+ * by stock transfers reads as a plain hold everywhere: the list loads no
+ * transfers, so it could not tell, and the reason is given next to the updated
+ * date instead.
  */
 export function ShipmentStatusBadge({
   shipment,
-  awaitingStockTransfer = false,
   className,
 }: Props): React.JSX.Element {
-  const displayStatus = getShipmentDisplayStatus(
-    shipment,
-    awaitingStockTransfer,
+  return (
+    <ResourceStatusBadge
+      status={getShipmentDisplayStatus(shipment)}
+      className={className}
+    />
   )
-  return <ResourceStatusBadge status={displayStatus} className={className} />
 }
