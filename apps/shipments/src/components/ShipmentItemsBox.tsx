@@ -2,25 +2,28 @@ import {
   Accordion,
   Alert,
   Button,
-  Hr,
   Icon,
   isAllStockTransfersCancelled,
   ResourceLineItems,
   Section,
   Text,
   useAppLinking,
+  useConfirmDialog,
+  useCoreSdkProvider,
   useTokenProvider,
   useTranslation,
   withSkeletonTemplate,
 } from "@commercelayer/app-elements"
-import type { Shipment, StockTransfer } from "@commercelayer/sdk"
+import type { Parcel, Shipment, StockTransfer } from "@commercelayer/sdk"
 import sumBy from "lodash-es/sumBy"
-import type { FC, ReactNode } from "react"
-import { useLocation } from "wouter"
+import { type FC, type ReactNode, useState } from "react"
+import { ParcelEntry } from "#components/ParcelEntry"
+import { ParcelModal } from "#components/ParcelModal"
 import { ShipmentFooter } from "#components/ShipmentFooter"
 import { ShipmentParcels } from "#components/ShipmentParcels"
-import { appRoutes } from "#data/routes"
+import { getSortedParcels } from "#data/parcels"
 import { usePickingList } from "#hooks/usePickingList"
+import { useShipmentDetails } from "#hooks/useShipmentDetails"
 import { useStockTransfersList } from "#hooks/useStockTransfersList"
 import { useViewStatus } from "#hooks/useViewStatus"
 
@@ -35,28 +38,59 @@ interface Props {
 export const ShipmentItemsBox = withSkeletonTemplate<Props>(
   ({ shipment, isLoading }) => {
     const viewStatus = useViewStatus(shipment)
+    // the parcel being created or edited: `key` empties the form for the next
+    const [parcelForm, setParcelForm] = useState<{
+      parcel?: Parcel
+      key: number
+    }>()
 
     if (isLoading === true) {
       return null
     }
 
+    const openParcelForm = (parcel?: Parcel): void => {
+      setParcelForm({ parcel, key: Date.now() })
+    }
+
     return (
       <Section title={viewStatus.title} border="none">
-        <BoxContent shipment={shipment} />
-        <ShipmentFooter shipment={shipment} />
+        <BoxContent shipment={shipment} onEditParcel={openParcelForm} />
+        <ShipmentFooter
+          shipment={shipment}
+          onCreateParcel={() => {
+            openParcelForm()
+          }}
+        />
+        {parcelForm != null && (
+          <ParcelModal
+            key={parcelForm.key}
+            shipment={shipment}
+            parcel={parcelForm.parcel}
+            onClose={() => {
+              setParcelForm(undefined)
+            }}
+            onCreateNext={() => {
+              openParcelForm()
+            }}
+          />
+        )}
       </Section>
     )
   },
 )
 
-const BoxContent: FC<{ shipment: Shipment }> = ({ shipment }) => {
+const BoxContent: FC<{
+  shipment: Shipment
+  /** Opens the parcel form: empty, or with the parcel to edit. */
+  onEditParcel: (parcel?: Parcel) => void
+}> = ({ shipment, onEditParcel }) => {
   switch (shipment.status) {
     case "upcoming":
     case "on_hold":
     case "picking":
       return <PickingList shipment={shipment} />
     case "packing":
-      return <PackingList shipment={shipment} />
+      return <PackingList shipment={shipment} onEditParcel={onEditParcel} />
     default:
       return <PackedList shipment={shipment} />
   }
@@ -127,16 +161,26 @@ const PickingList: FC<{ shipment: Shipment }> = ({ shipment }) => {
   )
 }
 
-const PackingList: FC<{ shipment: Shipment }> = ({ shipment }) => {
+const PackingList: FC<{
+  shipment: Shipment
+  onEditParcel: (parcel?: Parcel) => void
+}> = ({ shipment, onEditParcel }) => {
   const { t } = useTranslation()
-  const [, setLocation] = useLocation()
+  const { canUser } = useTokenProvider()
+  const { sdkClient } = useCoreSdkProvider()
+  const { mutateShipment } = useShipmentDetails(shipment.id)
+  const { show: showRemoveDialog, ConfirmDialog } = useConfirmDialog()
+  const [parcelToRemove, setParcelToRemove] = useState<Parcel>()
   const pickingList = usePickingList(shipment)
-  const hasParcels = (shipment.parcels?.length ?? 0) > 0
+  const parcels = getSortedParcels(shipment)
+  const canCreate = canUser("create", "parcels")
+  const canUpdate = canUser("update", "parcels")
+  const canDestroy = canUser("destroy", "parcels")
 
   return (
-    <div className="flex flex-col gap-4">
-      {pickingList.length > 0 && (
-        <Accordion>
+    <>
+      <Accordion>
+        {pickingList.length > 0 && (
           <Accordion.Item
             defaultOpen
             header={
@@ -149,28 +193,67 @@ const PackingList: FC<{ shipment: Shipment }> = ({ shipment }) => {
           >
             <WhiteCard>
               <ResourceLineItems items={pickingList} />
-              <Hr className="my-6" />
-              <Button
-                type="button"
-                variant="secondary"
-                size="small"
-                fullWidth
-                alignItems="center"
-                onClick={() => {
-                  setLocation(
-                    appRoutes.packing.makePath({ shipmentId: shipment.id }),
-                  )
-                }}
-              >
-                <Icon name="plus" size={16} aria-hidden="true" />
-                {t("apps.shipments.actions.create_parcel")}
-              </Button>
+              {canCreate && (
+                // the last item's border already closes the list
+                <div className="mt-6">
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="small"
+                    fullWidth
+                    alignItems="center"
+                    onClick={() => {
+                      onEditParcel()
+                    }}
+                  >
+                    <Icon name="plus" size={16} aria-hidden="true" />
+                    {t("apps.shipments.actions.create_parcel")}
+                  </Button>
+                </div>
+              )}
             </WhiteCard>
           </Accordion.Item>
-        </Accordion>
-      )}
-      {hasParcels && <ShipmentParcels shipment={shipment} />}
-    </div>
+        )}
+        {parcels.map((parcel, index) => (
+          <ParcelEntry
+            key={parcel.id}
+            parcel={parcel}
+            position={index + 1}
+            onEdit={
+              canUpdate
+                ? () => {
+                    onEditParcel(parcel)
+                  }
+                : undefined
+            }
+            onRemove={
+              canDestroy
+                ? () => {
+                    setParcelToRemove(parcel)
+                    showRemoveDialog()
+                  }
+                : undefined
+            }
+          />
+        ))}
+      </Accordion>
+      <ConfirmDialog
+        icon="trash"
+        title={t("apps.shipments.details.remove_parcel_title")}
+        description={t("apps.shipments.details.remove_parcel_description")}
+        confirm={{
+          label: t("apps.shipments.actions.remove_parcel"),
+          variant: "danger",
+          onClick: async () => {
+            if (parcelToRemove == null) {
+              return
+            }
+            await sdkClient.parcels.delete(parcelToRemove.id)
+            await mutateShipment()
+          },
+        }}
+      />
+    </>
   )
 }
 

@@ -2,14 +2,12 @@ import {
   parseApiError,
   ResourceShipmentParcels,
   toast,
-  useConfirmDialog,
   useCoreSdkProvider,
   useTokenProvider,
   useTranslation,
   withSkeletonTemplate,
 } from "@commercelayer/app-elements"
 import type { Shipment } from "@commercelayer/sdk"
-import { useState } from "react"
 import { useShipmentDetails } from "#hooks/useShipmentDetails"
 
 interface Props {
@@ -17,15 +15,14 @@ interface Props {
 }
 
 /**
- * The parcels of the shipment, with the label and its tracking once purchased.
+ * The parcels of the shipment once packed, with the label and its tracking
+ * once purchased.
  */
 export const ShipmentParcels = withSkeletonTemplate<Props>(({ shipment }) => {
   const { sdkClient } = useCoreSdkProvider()
   const { canUser } = useTokenProvider()
   const { mutateShipment } = useShipmentDetails(shipment.id)
   const { t } = useTranslation()
-  const { show: showDeleteDialog, ConfirmDialog } = useConfirmDialog()
-  const [parcelToDelete, setParcelToDelete] = useState<string>()
 
   const updateTrackingNumber = async (
     parcelId: string,
@@ -52,33 +49,11 @@ export const ShipmentParcels = withSkeletonTemplate<Props>(({ shipment }) => {
   }
 
   return (
-    <>
-      <ResourceShipmentParcels
-        shipment={shipment}
-        onRemoveParcel={(id) => {
-          setParcelToDelete(id)
-          showDeleteDialog()
-        }}
-        onTrackingNumberUpdate={
-          canUser("update", "parcels") ? updateTrackingNumber : undefined
-        }
-      />
-      <ConfirmDialog
-        icon="trash"
-        title={t("apps.shipments.details.remove_parcel_title")}
-        description={t("apps.shipments.details.remove_parcel_description")}
-        confirm={{
-          label: t("apps.shipments.actions.remove_parcel"),
-          variant: "danger",
-          onClick: async () => {
-            if (parcelToDelete == null) {
-              return
-            }
-            await sdkClient.parcels.delete(parcelToDelete)
-            await mutateShipment()
-          },
-        }}
-      />
-    </>
+    <ResourceShipmentParcels
+      shipment={shipment}
+      onTrackingNumberUpdate={
+        canUser("update", "parcels") ? updateTrackingNumber : undefined
+      }
+    />
   )
 })

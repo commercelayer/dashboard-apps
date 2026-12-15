@@ -19,9 +19,12 @@ export const packingFormSchema = z
         (val) => !isEmpty(val),
         t("apps.shipments.form.required_package"),
       ),
-    weight: z.string().min(1, {
-      message: t("apps.shipments.form.invalid_weight"),
-    }),
+    weight: z
+      .string()
+      .refine(
+        (val) => parseFloat(val) > 0,
+        t("apps.shipments.form.invalid_weight"),
+      ),
     unitOfWeight: z
       .enum(["gr", "lb", "oz"])
       .optional()
@@ -54,7 +57,9 @@ export const packingFormSchema = z
           })
         }
       }),
-    // more options
+    // optional attributes, each behind its own checkbox
+    incoterm_enabled: z.boolean().optional(),
+    delivery_confirmation_enabled: z.boolean().optional(),
     incoterm: z.enum(getIncotermsRule().acceptedValues).nullish(),
     delivery_confirmation: z
       .enum(getDeliveryConfirmation().acceptedValues)
@@ -89,6 +94,12 @@ export const packingFormSchema = z
         path: ["customs_certify"],
         message: t("apps.shipments.form.required_custom_form_value"),
       })
+    }
+
+    // the fields below are kept while customs are not required, so they are
+    // back when required again: they are checked only when sent
+    if (data.customs_info_required !== true) {
+      return
     }
 
     // customs info: `contents_explanation` required when `contents_type` is `other`

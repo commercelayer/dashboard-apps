@@ -22,9 +22,6 @@ export const App: FC<AppProps> = ({ routerBase }) => {
           details: {
             component: async () => await import("#pages/ShipmentDetails"),
           },
-          packing: {
-            component: async () => await import("#pages/Packing"),
-          },
           purchase: {
             component: async () => await import("#pages/Purchase"),
           },
