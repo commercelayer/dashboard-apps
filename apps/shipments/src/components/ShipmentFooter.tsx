@@ -1,7 +1,6 @@
 import {
   Button,
   getShipmentPurchaseStatus,
-  parseApiError,
   Text,
   toast,
   useConfirmDialog,
@@ -10,8 +9,7 @@ import {
 } from "@commercelayer/app-elements"
 import type { Shipment } from "@commercelayer/sdk"
 import { type FC, useState } from "react"
-import { useLocation } from "wouter"
-import { appRoutes } from "#data/routes"
+import { getApiErrorMessages } from "#data/apiErrors"
 import { useTriggerAttribute } from "#hooks/useTriggerAttribute"
 import { type FooterAction, useViewStatus } from "#hooks/useViewStatus"
 
@@ -26,10 +24,11 @@ export const ShipmentFooter: FC<{
    * parcel is saved, so closing the form leaves it in picking.
    */
   onCreateParcel: () => void
-}> = ({ shipment, onCreateParcel }) => {
+  /** Opens the rates of the connected carriers. */
+  onPurchaseLabels: () => void
+}> = ({ shipment, onCreateParcel, onPurchaseLabels }) => {
   const { t } = useTranslation()
   const { canUser } = useTokenProvider()
-  const [, setLocation] = useLocation()
   const { trigger } = useTriggerAttribute(shipment.id)
   const { footer } = useViewStatus(shipment)
   const [pending, setPending] = useState<FooterAction["triggerAttribute"]>()
@@ -50,7 +49,7 @@ export const ShipmentFooter: FC<{
       await trigger(triggerAttribute)
     } catch (error) {
       toast(
-        parseApiError(
+        getApiErrorMessages(
           error,
           t("apps.shipments.details.status_change_failed"),
         ).join(". "),
@@ -67,7 +66,7 @@ export const ShipmentFooter: FC<{
         onCreateParcel()
         return
       case "_get_rates":
-        setLocation(appRoutes.purchase.makePath({ shipmentId: shipment.id }))
+        onPurchaseLabels()
         return
       default:
         if (action.confirmBackToPicking === true) {

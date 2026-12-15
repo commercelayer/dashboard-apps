@@ -122,6 +122,9 @@ function ShipmentDetails(): React.JSX.Element {
       gap="only-top"
       fullWidth
       alert={
+        // only while buying labels is still the next step: a shipment moved on
+        // without them keeps the error of its last attempt
+        shipment.status === "packing" &&
         purchaseError != null && <Alert status="error">{purchaseError}</Alert>
       }
       sidebar={

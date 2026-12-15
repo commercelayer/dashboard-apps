@@ -11,7 +11,7 @@ import {
   useTranslation,
 } from "@commercelayer/app-elements"
 import type { Parcel } from "@commercelayer/sdk"
-import type { FC } from "react"
+import { Children, type FC, type ReactNode } from "react"
 import { formatPackageSize } from "#components/ParcelFormFields"
 import {
   getContentType,
@@ -29,6 +29,13 @@ interface Props {
   onEdit?: () => void
   onRemove?: () => void
   defaultOpen?: boolean
+  /**
+   * A row of its own at the end of the facts: the parcel's tracking number,
+   * paired with its delivery date.
+   */
+  trackingFacts?: [DescriptionListItem, DescriptionListItem]
+  /** Buttons at the bottom of the card, when the parcel cannot be changed. */
+  actions?: ReactNode
 }
 
 /**
@@ -41,6 +48,8 @@ export const ParcelEntry: FC<Props> = ({
   onEdit,
   onRemove,
   defaultOpen = false,
+  trackingFacts,
+  actions,
 }) => {
   const { t } = useTranslation()
   const { user } = useTokenProvider()
@@ -94,6 +103,15 @@ export const ParcelEntry: FC<Props> = ({
     })
   }
 
+  const factItems: Array<DescriptionListItem | null> = [...facts]
+  if (trackingFacts != null) {
+    // the tracking row starts on the left, whatever comes before it
+    if (factItems.length % 2 === 1) {
+      factItems.push(null)
+    }
+    factItems.push(...trackingFacts)
+  }
+
   return (
     <Accordion.Item
       defaultOpen={defaultOpen}
@@ -108,7 +126,7 @@ export const ParcelEntry: FC<Props> = ({
       <div className="bg-white rounded p-6">
         <ResourceLineItems items={items} size="small" />
         <Hr className="my-6" />
-        <DescriptionList items={facts} />
+        <DescriptionList items={factItems} />
         {parcel.customs_info_required === true && (
           <>
             <hr className="my-6 border-t border-dashed border-gray-200" />
@@ -118,46 +136,61 @@ export const ParcelEntry: FC<Props> = ({
         {(onEdit != null || onRemove != null) && (
           <>
             <Hr className="my-6" />
-            {/* each button is wrapped: a button's padding would count toward
-                its flex basis and make it wider than its sibling */}
-            <div className="flex flex-wrap gap-4">
+            <EntryActions>
               {onEdit != null && (
-                <div className="flex-1 min-w-0">
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    size="small"
-                    fullWidth
-                    alignItems="center"
-                    onClick={onEdit}
-                  >
-                    <Icon name="pencilSimple" size={16} aria-hidden="true" />
-                    {t("common.edit")}
-                  </Button>
-                </div>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="small"
+                  fullWidth
+                  alignItems="center"
+                  onClick={onEdit}
+                >
+                  <Icon name="pencilSimple" size={16} aria-hidden="true" />
+                  {t("common.edit")}
+                </Button>
               )}
               {onRemove != null && (
-                <div className="flex-1 min-w-0">
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    size="small"
-                    fullWidth
-                    alignItems="center"
-                    onClick={onRemove}
-                  >
-                    <Icon name="trash" size={16} aria-hidden="true" />
-                    {t("common.remove")}
-                  </Button>
-                </div>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="small"
+                  fullWidth
+                  alignItems="center"
+                  onClick={onRemove}
+                >
+                  <Icon name="trash" size={16} aria-hidden="true" />
+                  {t("common.remove")}
+                </Button>
               )}
-            </div>
+            </EntryActions>
+          </>
+        )}
+        {actions != null && (
+          <>
+            <Hr className="my-6" />
+            {actions}
           </>
         )}
       </div>
     </Accordion.Item>
   )
 }
+
+/**
+ * Buttons of the same width side by side, at the bottom of an entry.
+ */
+export const EntryActions: FC<{ children: ReactNode }> = ({ children }) => (
+  <div className="flex flex-wrap gap-4">
+    {/* each button is wrapped: a button's padding would count toward its
+        flex basis and make it wider than its sibling */}
+    {Children.toArray(children).map((child, index) => (
+      <div key={index} className="flex-1 min-w-0">
+        {child}
+      </div>
+    ))}
+  </div>
+)
 
 /**
  * Always the same six fields, in the form's words, so parcels compare at a

@@ -10,5 +10,4 @@ export const appRoutes = {
   home: createRoute("/"),
   list: createRoute("/list/"),
   details: createRoute("/list/:shipmentId/"),
-  purchase: createRoute("/list/:shipmentId/purchase/"),
 }

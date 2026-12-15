@@ -49,7 +49,8 @@ export function useViewStatus(shipment: Shipment): ViewStatus {
   const isWaitingForStockTransfers = activeStockTransfers.length > 0
 
   return useMemo(() => {
-    const isPurchased = getShipmentPurchaseStatus(shipment) === "purchased"
+    const purchaseStatus = getShipmentPurchaseStatus(shipment)
+    const isPurchased = purchaseStatus === "purchased"
 
     const backToPicking: FooterAction = {
       label: t("apps.shipments.actions.set_back_to_picking"),
@@ -103,21 +104,25 @@ export function useViewStatus(shipment: Shipment): ViewStatus {
         // labels bought but the shipment never moved on: it only needs to be
         // marked as ready to ship
         const purchaseLabels = hasCarrierAccounts && !isPurchased
+        // a purchase runs in the background: the page follows it until done
+        const isPurchasing = purchaseLabels && purchaseStatus === "purchasing"
         return {
           title: t("resources.parcels.name_other"),
           footer: {
-            note: hasItemsToPack
-              ? purchaseLabels
-                ? t("apps.shipments.details.pack_all_to_purchase_labels")
-                : t("apps.shipments.details.pack_all_to_mark_ready_to_ship")
-              : undefined,
+            note: isPurchasing
+              ? t("apps.shipments.labels.purchasing")
+              : hasItemsToPack
+                ? purchaseLabels
+                  ? t("apps.shipments.details.pack_all_to_purchase_labels")
+                  : t("apps.shipments.details.pack_all_to_mark_ready_to_ship")
+                : undefined,
             actions: [
               backToPicking,
               purchaseLabels
                 ? {
                     label: t("apps.shipments.actions.purchase_labels"),
                     triggerAttribute: "_get_rates",
-                    disabled: hasItemsToPack,
+                    disabled: hasItemsToPack || isPurchasing,
                   }
                 : {
                     label: t("apps.shipments.actions.set_ready_to_ship"),
