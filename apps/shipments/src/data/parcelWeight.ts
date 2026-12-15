@@ -14,6 +14,29 @@ export function isUnitOfWeight(value: unknown): value is UnitOfWeight {
   return unitsOfWeight.includes(value as UnitOfWeight)
 }
 
+const unitSymbols: Record<UnitOfWeight, string> = {
+  gr: "g",
+  oz: "oz",
+  lb: "lb",
+}
+
+/**
+ * A parcel weight as people read it: `100 g`, `1.5 lb`. The API gives the
+ * amount as a decimal string, such as `100.0`.
+ */
+export function formatWeight(
+  weight: number | string,
+  unit: string | null | undefined,
+  locale?: string,
+): string {
+  const amount = Number(weight)
+  const formatted = Number.isNaN(amount)
+    ? String(weight)
+    : amount.toLocaleString(locale, { maximumFractionDigits: 2 })
+  const symbol = isUnitOfWeight(unit) ? unitSymbols[unit] : (unit ?? "")
+  return `${formatted} ${symbol}`.trim()
+}
+
 /**
  * Converts a weight from one unit to another, rounded to two decimals.
  */

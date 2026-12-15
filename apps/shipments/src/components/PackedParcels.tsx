@@ -164,7 +164,7 @@ export const PackedParcels: FC<Props> = ({ shipment }) => {
               <Button
                 type="button"
                 variant="link"
-                size="small"
+                className="text-xs"
                 onClick={() => {
                   setEditedParcel(parcel)
                 }}

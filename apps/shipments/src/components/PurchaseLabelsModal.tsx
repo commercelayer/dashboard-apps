@@ -101,9 +101,11 @@ export const PurchaseLabelsModal: FC<Props> = ({
       <Modal.Header>{t("apps.shipments.actions.purchase_labels")}</Modal.Header>
       <Modal.Body>
         <div className="flex flex-col gap-4">
-          <div className="flex items-center justify-between gap-4">
-            <Text weight="semibold">{t("apps.shipments.labels.rates")}</Text>
-            <Text size="small" variant="info">
+          <div className="flex items-baseline gap-2">
+            <Text size="small" weight="semibold">
+              {t("apps.shipments.labels.rates")}
+            </Text>
+            <Text size="x-small" variant="info">
               {t("apps.shipments.labels.parcels", { count: parcelsCount })}
             </Text>
           </div>
@@ -160,7 +162,7 @@ export const PurchaseLabelsModal: FC<Props> = ({
             <Button
               type="button"
               variant="link"
-              size="small"
+              className="text-xs"
               disabled={isBusy}
               onClick={() => {
                 void onSkip()
@@ -211,7 +213,7 @@ const RateOption: FC<{ rate: Rate }> = ({ rate }) => {
           <span className="font-normal text-gray-500">{rate.service}</span>
         </Text>
         {rate.delivery_days != null && (
-          <Text size="small" variant="info" tag="div">
+          <Text size="x-small" variant="info" tag="div">
             {t("apps.shipments.labels.delivery_in_days", {
               count: rate.delivery_days,
             })}

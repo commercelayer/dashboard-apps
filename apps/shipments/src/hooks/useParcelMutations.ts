@@ -13,9 +13,10 @@ interface ParcelMutations {
   /**
    * Creates a parcel with the selected items. A shipment still in picking is
    * moved to packing first: packing starts with the first parcel saved, so
-   * closing the form leaves the shipment as it was.
+   * closing the form leaves the shipment as it was. Resolves with the id of
+   * the new parcel.
    */
-  createParcel: (formValues: PackingFormValues) => Promise<void>
+  createParcel: (formValues: PackingFormValues) => Promise<string>
   /**
    * Saves the parcel's attributes and the items that changed. The quantity of
    * a parcel line item is set only when it is created: an item whose quantity
@@ -44,6 +45,7 @@ export function useParcelMutations(shipment: Shipment): ParcelMutations {
         for (const item of formValues.items) {
           await createParcelLineItem(sdkClient, parcel.id, item)
         }
+        return parcel.id
       } catch (error) {
         // a parcel with only some of its items would be wrong, and its items
         // go back to the list to pack with it
