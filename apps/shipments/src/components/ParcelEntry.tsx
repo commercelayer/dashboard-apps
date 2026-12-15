@@ -126,8 +126,10 @@ export const ParcelEntry: FC<Props> = ({
     >
       <div className="bg-white rounded p-6">
         <ResourceLineItems items={items} size="small" />
-        <Hr className="my-6" />
-        <DescriptionList items={factItems} />
+        {/* the last item's border already closes the list */}
+        <div className="mt-6">
+          <DescriptionList items={factItems} />
+        </div>
         {parcel.customs_info_required === true && (
           <>
             <hr className="my-6 border-t border-dashed border-gray-200" />
