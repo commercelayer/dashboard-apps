@@ -2,6 +2,7 @@ import type { Sku, StockLineItem } from "@commercelayer/sdk"
 import {
   convertWeight,
   estimateParcelWeight,
+  formatWeight,
   getSkusUnitOfWeight,
 } from "./parcelWeight"
 
@@ -92,5 +93,16 @@ describe("getSkusUnitOfWeight", () => {
         stockLineItems: [hat, shirt, mug],
       }),
     ).toBeUndefined()
+  })
+})
+
+describe("formatWeight", () => {
+  test("drops the trailing zeros of the API amount and uses the unit symbol", () => {
+    expect(formatWeight("100.0", "gr", "en")).toBe("100 g")
+    expect(formatWeight(1.5, "lb", "en")).toBe("1.5 lb")
+  })
+
+  test("keeps an unknown unit as it is", () => {
+    expect(formatWeight("2", "kg", "en")).toBe("2 kg")
   })
 })

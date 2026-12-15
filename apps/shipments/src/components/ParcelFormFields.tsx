@@ -227,14 +227,14 @@ export const ParcelFieldItems: FC<{ options: ParcelItemOption[] }> = ({
   return (
     <fieldset>
       <div className="flex items-center justify-between gap-2 mb-2">
-        <legend className="font-semibold">
+        <legend className="text-sm font-semibold">
           {t("apps.shipments.parcel_form.selected_items")}{" "}
           <span className="text-gray-500 font-normal">{selectedCount}</span>
         </legend>
         {/* a subtle link: the rows are the main way to pick items */}
         <button
           type="button"
-          className="text-sm text-gray-500 hover:underline"
+          className="text-xs text-gray-500 hover:underline"
           onClick={() => {
             setItems(
               isAllSelected
@@ -302,13 +302,14 @@ export const ParcelFieldItems: FC<{ options: ParcelItemOption[] }> = ({
                 className={`flex-1 min-w-0${isSelected ? "" : " opacity-50"}`}
               >
                 <Text
+                  size="small"
                   weight="semibold"
                   tag="div"
                   className={isSelected ? undefined : "text-gray-500"}
                 >
                   {name}
                 </Text>
-                <Text size="small" variant="info" tag="div">
+                <Text size="x-small" variant="info" tag="div">
                   {stockLineItem.sku_code} ·{" "}
                   {t("apps.shipments.parcel_form.available", {
                     count: available,
@@ -518,7 +519,7 @@ export const ParcelFieldOption: FC<{
   return (
     <div>
       <HookedInputCheckbox name={toggle}>
-        <Text weight="semibold">{label}</Text>
+        <Text size="small">{label}</Text>
       </HookedInputCheckbox>
       {isEnabled && <div className="mt-2 pl-8">{children}</div>}
     </div>

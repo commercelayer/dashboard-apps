@@ -45,6 +45,8 @@ export const ShipmentItemsBox = withSkeletonTemplate<Props>(
       parcel?: Parcel
       key: number
     }>()
+    // the parcels created from this page: they open, the others stay closed
+    const [createdParcelIds, setCreatedParcelIds] = useState<string[]>([])
     const [showPurchaseLabels, setShowPurchaseLabels] = useState(false)
     // kept here, not in the modal: closing the modal leaves the purchase
     // running, and it still moves the shipment on when it ends
@@ -60,7 +62,11 @@ export const ShipmentItemsBox = withSkeletonTemplate<Props>(
 
     return (
       <Section title={viewStatus.title} border="none">
-        <BoxContent shipment={shipment} onEditParcel={openParcelForm} />
+        <BoxContent
+          shipment={shipment}
+          createdParcelIds={createdParcelIds}
+          onEditParcel={openParcelForm}
+        />
         <ShipmentFooter
           shipment={shipment}
           onCreateParcel={() => {
@@ -88,6 +94,9 @@ export const ShipmentItemsBox = withSkeletonTemplate<Props>(
             onClose={() => {
               setParcelForm(undefined)
             }}
+            onCreated={(parcelId) => {
+              setCreatedParcelIds((ids) => [...ids, parcelId])
+            }}
             onCreateNext={() => {
               openParcelForm()
             }}
@@ -100,16 +109,23 @@ export const ShipmentItemsBox = withSkeletonTemplate<Props>(
 
 const BoxContent: FC<{
   shipment: Shipment
+  createdParcelIds: string[]
   /** Opens the parcel form: empty, or with the parcel to edit. */
   onEditParcel: (parcel?: Parcel) => void
-}> = ({ shipment, onEditParcel }) => {
+}> = ({ shipment, createdParcelIds, onEditParcel }) => {
   switch (shipment.status) {
     case "upcoming":
     case "on_hold":
     case "picking":
       return <PickingList shipment={shipment} />
     case "packing":
-      return <PackingList shipment={shipment} onEditParcel={onEditParcel} />
+      return (
+        <PackingList
+          shipment={shipment}
+          createdParcelIds={createdParcelIds}
+          onEditParcel={onEditParcel}
+        />
+      )
     default:
       return <PackedList shipment={shipment} />
   }
@@ -182,8 +198,9 @@ const PickingList: FC<{ shipment: Shipment }> = ({ shipment }) => {
 
 const PackingList: FC<{
   shipment: Shipment
+  createdParcelIds: string[]
   onEditParcel: (parcel?: Parcel) => void
-}> = ({ shipment, onEditParcel }) => {
+}> = ({ shipment, createdParcelIds, onEditParcel }) => {
   const { t } = useTranslation()
   const { canUser } = useTokenProvider()
   const { sdkClient } = useCoreSdkProvider()
@@ -238,6 +255,7 @@ const PackingList: FC<{
             key={parcel.id}
             parcel={parcel}
             position={index + 1}
+            defaultOpen={createdParcelIds.includes(parcel.id)}
             onEdit={
               canUpdate
                 ? () => {

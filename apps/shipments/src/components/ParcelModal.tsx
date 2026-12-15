@@ -37,6 +37,8 @@ interface Props {
   /** The parcel to edit. Without one, a new parcel is created. */
   parcel?: Parcel
   onClose: () => void
+  /** Called with the id of each parcel created, before the form closes. */
+  onCreated: (parcelId: string) => void
   /** Called after "Create and pack next", to open the form again, empty. */
   onCreateNext: () => void
 }
@@ -57,6 +59,7 @@ export const ParcelModal: FC<Props> = ({
   shipment,
   parcel,
   onClose,
+  onCreated,
   onCreateNext,
 }) => {
   const { t } = useTranslation()
@@ -122,7 +125,7 @@ export const ParcelModal: FC<Props> = ({
       if (parcel != null) {
         await updateParcel(parcel, formValues)
       } else {
-        await createParcel(formValues)
+        onCreated(await createParcel(formValues))
       }
       if (next) {
         onCreateNext()
@@ -225,7 +228,7 @@ export const ParcelModal: FC<Props> = ({
                 <Button
                   type="button"
                   variant="link"
-                  size="small"
+                  className="text-xs"
                   disabled={isSubmitting}
                   onClick={() => {
                     void methods.handleSubmit(async (values) => {
@@ -326,7 +329,8 @@ function getDefaultValues({
     return {
       packageId: parcel.package?.id,
       items,
-      weight: parcel.weight != null ? String(parcel.weight) : "",
+      // the API gives the amount as a decimal string, such as `100.0`
+      weight: parcel.weight != null ? String(Number(parcel.weight)) : "",
       unitOfWeight: isUnitOfWeight(parcel.unit_of_weight)
         ? parcel.unit_of_weight
         : undefined,

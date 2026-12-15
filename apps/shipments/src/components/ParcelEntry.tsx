@@ -20,6 +20,7 @@ import {
   getNonDeliveryOption,
   getRestrictionType,
 } from "#data/customsInfo"
+import { formatWeight } from "#data/parcelWeight"
 
 interface Props {
   parcel: Parcel
@@ -51,7 +52,7 @@ export const ParcelEntry: FC<Props> = ({
   trackingFacts,
   actions,
 }) => {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { user } = useTokenProvider()
   const items = parcel.parcel_line_items ?? []
   const itemsCount = items.reduce((sum, item) => sum + item.quantity, 0)
@@ -66,7 +67,7 @@ export const ParcelEntry: FC<Props> = ({
       label: t("apps.shipments.details.weight"),
       value:
         parcel.weight != null
-          ? `${parcel.weight} ${parcel.unit_of_weight ?? ""}`.trim()
+          ? formatWeight(parcel.weight, parcel.unit_of_weight, i18n.language)
           : null,
     },
     {
