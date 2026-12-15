@@ -19,7 +19,14 @@ import { type FooterAction, useViewStatus } from "#hooks/useViewStatus"
  * The status changes of the shipment, under its main box, with the reason when
  * the next step is not available yet.
  */
-export const ShipmentFooter: FC<{ shipment: Shipment }> = ({ shipment }) => {
+export const ShipmentFooter: FC<{
+  shipment: Shipment
+  /**
+   * Opens the parcel form. The shipment moves to packing when the first
+   * parcel is saved, so closing the form leaves it in picking.
+   */
+  onCreateParcel: () => void
+}> = ({ shipment, onCreateParcel }) => {
   const { t } = useTranslation()
   const { canUser } = useTokenProvider()
   const [, setLocation] = useLocation()
@@ -57,10 +64,7 @@ export const ShipmentFooter: FC<{ shipment: Shipment }> = ({ shipment }) => {
   const onClick = async (action: FooterAction): Promise<void> => {
     switch (action.triggerAttribute) {
       case "_create_parcel":
-        if (shipment.status !== "packing") {
-          await run("_packing")
-        }
-        setLocation(appRoutes.packing.makePath({ shipmentId: shipment.id }))
+        onCreateParcel()
         return
       case "_get_rates":
         setLocation(appRoutes.purchase.makePath({ shipmentId: shipment.id }))
