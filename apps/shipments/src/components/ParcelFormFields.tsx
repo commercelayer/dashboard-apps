@@ -182,7 +182,6 @@ export const ParcelFieldItems: FC<{ options: ParcelItemOption[] }> = ({
   // the steppers keep their own value: they start again from the form's when
   // the selection changes from outside them
   const [selectionVersion, setSelectionVersion] = useState(0)
-  const [hoveredId, setHoveredId] = useState<string>()
 
   const setItems = (
     next: PackingFormDefaultValues["items"],
@@ -261,7 +260,6 @@ export const ParcelFieldItems: FC<{ options: ParcelItemOption[] }> = ({
           const quantity =
             items.find((item) => item.value === stockLineItem.id)?.quantity ?? 0
           const isSelected = quantity > 0
-          const isHovered = hoveredId === stockLineItem.id
           const name = stockLineItem.name ?? stockLineItem.sku_code ?? ""
           return (
             // biome-ignore lint/a11y/useSemanticElements: a row holding a stepper cannot be a checkbox input or a label
@@ -284,18 +282,10 @@ export const ParcelFieldItems: FC<{ options: ParcelItemOption[] }> = ({
                   toggle(option)
                 }
               }}
-              onMouseEnter={() => {
-                setHoveredId(stockLineItem.id)
-              }}
-              onMouseLeave={() => {
-                setHoveredId(undefined)
-              }}
             >
               <ItemThumbnail
                 src={stockLineItem.image_url}
                 name={name}
-                // the overlay tells what a click on the row does
-                overlay={isHovered ? (isSelected ? "minus" : "plus") : null}
                 dimmed={!isSelected}
               />
               <div
@@ -324,12 +314,6 @@ export const ParcelFieldItems: FC<{ options: ParcelItemOption[] }> = ({
                 onClick={(event) => {
                   event.stopPropagation()
                 }}
-                onMouseEnter={() => {
-                  setHoveredId(undefined)
-                }}
-                onMouseLeave={() => {
-                  setHoveredId(stockLineItem.id)
-                }}
               >
                 <InputSpinner
                   key={`${stockLineItem.id}-${selectionVersion}`}
@@ -356,10 +340,9 @@ export const ParcelFieldItems: FC<{ options: ParcelItemOption[] }> = ({
 const ItemThumbnail: FC<{
   src?: string | null
   name: string
-  overlay: "plus" | "minus" | null
   dimmed: boolean
-}> = ({ src, name, overlay, dimmed }) => (
-  <div className="relative shrink-0 w-8 h-8 rounded overflow-hidden bg-gray-100">
+}> = ({ src, name, dimmed }) => (
+  <div className="shrink-0 w-8 h-8 rounded overflow-hidden bg-gray-100">
     {src != null && src !== "" && (
       <img
         src={src}
@@ -367,12 +350,6 @@ const ItemThumbnail: FC<{
         className={`w-8 h-8 object-contain${dimmed ? " opacity-50" : ""}`}
       />
     )}
-    <span
-      aria-hidden="true"
-      className={`absolute inset-0 flex items-center justify-center bg-gray-100 transition-opacity ${overlay == null ? "opacity-0" : ""}`}
-    >
-      <Icon name={overlay ?? "plus"} size={14} />
-    </span>
   </div>
 )
 
