@@ -144,4 +144,10 @@ export const WALLET_SHAPES: WalletShape[] = [
       (paymentData.last4 != null || paymentData.last_4 != null),
     read: readCheckoutComCard,
   },
+  {
+    // PayPal account: `{ email_address, account_id }`, with no card to show.
+    settingType: "payment_setting_paypals",
+    match: (paymentData) => paymentData.email_address != null,
+    read: () => ({}),
+  },
 ]
