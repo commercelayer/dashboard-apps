@@ -2,36 +2,35 @@ import {
   Accordion,
   Button,
   CopyToClipboard,
-  Dropdown,
-  DropdownItem,
+  DescriptionList,
+  type DescriptionListItem,
   formatDate,
-  getParcelTrackingDetail,
   getShipmentDisplayStatus,
   getShipmentRate,
+  getTrackableParcels,
   Hr,
   Icon,
   ResourceStatusBadge,
   Section,
+  ShipmentTrackingModal,
   Text,
   useAppLinking,
   useTokenProvider,
-  useTrackingDetails,
   useTranslation,
   withSkeletonTemplate,
 } from "@commercelayer/app-elements"
-import type { Address, Order, Parcel, Shipment } from "@commercelayer/sdk"
+import type { Address, Order, Shipment } from "@commercelayer/sdk"
 import lowerFirst from "lodash-es/lowerFirst"
-import { type FC, type ReactNode, useEffect, useRef, useState } from "react"
+import sumBy from "lodash-es/sumBy"
+import { type FC, useState } from "react"
 import type { SetNonNullable, SetRequired } from "type-fest"
 
 interface Props {
   order: Order
 }
 
-interface Field {
-  label: string
-  value: ReactNode
-}
+/** Past this many tracking numbers, the card lists one less and links the rest. */
+const maxTrackingNumbers = 3
 
 /**
  * Splits `19346523/S/001` into the order number and the shipment suffix, which
@@ -44,27 +43,21 @@ function splitShipmentNumber(number: string): [string, string] {
     : [number.slice(0, index), number.slice(index)]
 }
 
-function isAwaitingStockTransfer(shipment: Shipment): boolean {
+/**
+ * Transfers still bringing items to the shipment's stock location: the
+ * shipment stays on hold while there is one.
+ */
+function getActiveStockTransfers(
+  shipment: Shipment,
+): NonNullable<Shipment["stock_transfers"]> {
   return (
-    shipment.stock_transfers?.some(
+    shipment.stock_transfers?.filter(
       (stockTransfer) =>
         stockTransfer.status !== "completed" &&
         stockTransfer.status !== "cancelled" &&
         stockTransfer.status !== "draft",
-    ) ?? false
+    ) ?? []
   )
-}
-
-function getParcelsWithTracking(shipment: Shipment): Parcel[] {
-  return shipment.parcels?.filter((parcel) => parcel.tracking_number) ?? []
-}
-
-/**
- * Only these parcels have something to show in the tracking modal: without
- * events from the carrier, every field in it would read N/A.
- */
-function hasTrackingEvents(parcel: Parcel): boolean {
-  return getParcelTrackingDetail(parcel) != null
 }
 
 /**
@@ -83,6 +76,21 @@ const ShipmentHeader: FC<{ shipment: Shipment }> = ({ shipment }) => {
   const { t } = useTranslation()
   const { user } = useTokenProvider()
   const [orderNumber, suffix] = splitShipmentNumber(shipment.number)
+  const activeStockTransfers = getActiveStockTransfers(shipment)
+  const [firstStockTransfer] = activeStockTransfers
+
+  // the badge is a plain hold, as on the shipment page and in its list: the
+  // reason is given next to the updated date
+  const waitingFor =
+    firstStockTransfer == null
+      ? null
+      : activeStockTransfers.length === 1
+        ? t("apps.orders.shipments.waiting_for_stock_transfer", {
+            number: firstStockTransfer.number,
+          })
+        : t("apps.orders.shipments.waiting_for_stock_transfers", {
+            count: activeStockTransfers.length,
+          })
 
   // spans only: the header is rendered inside the accordion's button, and the
   // spaces between its parts keep them apart in the button's accessible name
@@ -95,12 +103,7 @@ const ShipmentHeader: FC<{ shipment: Shipment }> = ({ shipment }) => {
             {suffix}
           </Text>
         </Text>{" "}
-        <ResourceStatusBadge
-          status={getShipmentDisplayStatus(
-            shipment,
-            isAwaitingStockTransfer(shipment),
-          )}
-        />
+        <ResourceStatusBadge status={getShipmentDisplayStatus(shipment)} />
       </span>{" "}
       <Text size="small" variant="info" className="block">
         {t("common.updated")}{" "}
@@ -112,163 +115,54 @@ const ShipmentHeader: FC<{ shipment: Shipment }> = ({ shipment }) => {
             locale: user?.locale,
           }),
         )}
+        {waitingFor != null && ` · ${waitingFor}`}
       </Text>
     </span>
   )
 }
 
 /**
- * Label and value pairs in two columns, the right one aligned to the right.
- * Pairs keep their column when the other one is missing, and a row with no
- * values is dropped.
- *
- * Grid placement goes through `style`: the apps get only the utility classes
- * the app-elements stylesheet already contains, and line placement is not
- * among them.
+ * Every tracking number on its own line, each with its copy button: customer
+ * care copies them one by one. Past the limit, the rest are on the shipment
+ * page.
  */
-const ShipmentFields: FC<{ rows: Array<[Field | null, Field | null]> }> = ({
-  rows,
-}) => {
-  const visibleRows = rows.filter(
-    ([left, right]) => left != null || right != null,
-  )
-
-  return (
-    <dl className="grid grid-cols-2 gap-6">
-      {visibleRows.flatMap(([left, right], rowIndex) =>
-        [left, right].map((field, columnIndex) =>
-          field == null ? null : (
-            <div
-              key={field.label}
-              className={columnIndex === 0 ? "min-w-0" : "min-w-0 text-right"}
-              style={{ gridRow: rowIndex + 1, gridColumn: columnIndex + 1 }}
-            >
-              <dt>
-                <Text variant="info">{field.label}</Text>
-              </dt>
-              <dd className="font-semibold">{field.value}</dd>
-            </div>
-          ),
-        ),
-      )}
-    </dl>
-  )
-}
-
-/**
- * Opens on mount: it is mounted again, with a new key, for each request, so the
- * modal stays outside the dropdown menu that unmounts when an item is clicked.
- */
-const ParcelTrackingModal: FC<{
-  parcel: Parcel
-  shipment: Shipment
-}> = ({ parcel, shipment }) => {
-  const { TrackingDetailsModal, openTrackingDetails } = useTrackingDetails(
-    parcel,
-    getShipmentRate(shipment),
-  )
-
-  useEffect(() => {
-    openTrackingDetails()
-  }, [openTrackingDetails])
-
-  return <TrackingDetailsModal />
-}
-
-const TrackShipping: FC<{ shipment: Shipment; parcels: Parcel[] }> = ({
-  shipment,
-  parcels,
-}) => {
+const TrackingNumbers: FC<{
+  numbers: string[]
+  shipmentLink: ReturnType<ReturnType<typeof useAppLinking>["navigateTo"]>
+}> = ({ numbers, shipmentLink }) => {
   const { t } = useTranslation()
-  const triggerRef = useRef<HTMLDivElement>(null)
-  const [tracked, setTracked] = useState<{
-    parcel: Parcel
-    request: number
-  } | null>(null)
 
-  const track = (parcel: Parcel): void => {
-    // the native dialog gives focus back to what had it when it opened: the
-    // trigger, rather than a menu item that is gone by the time it closes
-    triggerRef.current
-      ?.querySelector<HTMLElement>("button")
-      ?.focus({ preventScroll: true })
-    setTracked((previous) => ({
-      parcel,
-      request: (previous?.request ?? 0) + 1,
-    }))
-  }
-
-  const label = (
-    <>
-      <Icon name="mapPin" size={16} aria-hidden="true" />
-      {t("apps.orders.shipments.track_shipping")}
-    </>
-  )
+  const shown =
+    numbers.length > maxTrackingNumbers
+      ? numbers.slice(0, maxTrackingNumbers - 1)
+      : numbers
+  const hidden = numbers.length - shown.length
 
   return (
-    <div ref={triggerRef} className="flex-1 min-w-0">
-      {parcels.length === 0 ? (
-        // kept in place, so the actions look the same on every shipment; the
-        // tracking number can still be read and copied from the fields above
-        <Button
-          type="button"
-          variant="secondary"
-          size="small"
-          fullWidth
-          alignItems="center"
-          disabled
-        >
-          {label}
-        </Button>
-      ) : parcels.length === 1 && parcels[0] != null ? (
-        <Button
-          type="button"
-          variant="secondary"
-          size="small"
-          fullWidth
-          alignItems="center"
-          onClick={() => {
-            if (parcels[0] != null) {
-              track(parcels[0])
-            }
-          }}
-        >
-          {label}
-        </Button>
-      ) : (
-        <Dropdown
-          className="w-full"
-          menuPosition="bottom-left"
-          dropdownLabel={
-            <Button
-              type="button"
-              variant="secondary"
-              size="small"
-              fullWidth
-              alignItems="center"
-            >
-              {label}
-            </Button>
-          }
-          dropdownItems={parcels.map((parcel) => (
-            <DropdownItem
-              key={parcel.id}
-              label={parcel.tracking_number ?? parcel.id}
-              onClick={() => {
-                track(parcel)
-              }}
-            />
-          ))}
-        />
-      )}
-      {tracked != null && (
-        <ParcelTrackingModal
-          key={tracked.request}
-          parcel={tracked.parcel}
-          shipment={shipment}
-        />
-      )}
-    </div>
+    <span className="flex flex-col items-end gap-1">
+      {shown.map((number) => (
+        // reversed, so the copy button sits before the number but is read
+        // after it, and as the last child it drops its bottom border
+        <span key={number} className="flex flex-row-reverse items-center gap-2">
+          <span className="break-all">{number}</span>
+          <CopyToClipboard
+            value={number}
+            showValue={false}
+            className="shrink-0"
+          />
+        </span>
+      ))}
+      {hidden > 0 &&
+        (shipmentLink != null ? (
+          <a {...shipmentLink}>
+            {t("apps.orders.shipments.more_tracking_numbers", {
+              count: hidden,
+            })}
+          </a>
+        ) : (
+          t("apps.orders.shipments.more_tracking_numbers", { count: hidden })
+        ))}
+    </span>
   )
 }
 
@@ -279,105 +173,144 @@ const ShipmentContent: FC<{ shipment: Shipment; order: Order }> = ({
   const { t } = useTranslation()
   const { user, canAccess } = useTokenProvider()
   const { navigateTo } = useAppLinking()
+  const [isTracking, setIsTracking] = useState(false)
 
-  const parcelsWithTracking = getParcelsWithTracking(shipment)
-  const destination = formatDestination(
-    shipment.shipping_address ?? order.shipping_address,
-  )
+  const rate = getShipmentRate(shipment)
+  // labels bought through a carrier: without one, tracking numbers are typed
+  // in by hand and there is nothing to track
+  const hasCarrier = rate != null
+  const trackableParcels = getTrackableParcels(shipment)
+  const parcelsCount = shipment.parcels?.length ?? 0
+  // as on the shipment page: the items at the location plus those still
+  // arriving by stock transfer, which have no stock line item yet
+  const itemsCount =
+    shipment.stock_line_items != null
+      ? sumBy(shipment.stock_line_items, "quantity") +
+        sumBy(getActiveStockTransfers(shipment), "quantity")
+      : (shipment.skus_count ?? 0)
 
-  // once delivered, the actual date replaces the carrier's estimate
   const isDelivered =
     shipment.status === "delivered" && shipment.delivered_at != null
-  const arrivalDate = isDelivered
-    ? shipment.delivered_at
-    : getShipmentRate(shipment)?.delivery_date
 
-  const field = (label: string, value: ReactNode): Field | null =>
-    value == null || value === "" ? null : { label, value }
+  // one date per shipment: once delivered, the actual date; before, the
+  // carrier's estimate or, without a carrier, the date it was shipped on
+  const [dateLabel, isoDate] = isDelivered
+    ? [t("apps.orders.shipments.delivered_on"), shipment.delivered_at]
+    : hasCarrier
+      ? [t("common.estimated_delivery"), rate.delivery_date]
+      : [t("apps.orders.shipments.shipped_on"), shipment.shipped_at]
 
-  const rows: Array<[Field | null, Field | null]> = [
-    [
-      field(t("apps.orders.shipments.origin"), shipment.stock_location?.name),
-      field(t("apps.orders.shipments.destination"), destination),
-    ],
-    [
-      field(
-        t("resources.shipping_methods.name"),
-        shipment.shipping_method?.name,
+  const shipmentLink = canAccess("shipments")
+    ? navigateTo({ app: "shipments", resourceId: shipment.id })
+    : null
+
+  const items: DescriptionListItem[] = [
+    {
+      label: t("apps.orders.shipments.origin"),
+      value: shipment.stock_location?.name,
+    },
+    {
+      label: t("apps.orders.shipments.destination"),
+      value: formatDestination(
+        shipment.shipping_address ?? order.shipping_address,
       ),
+    },
+    {
+      label: t("resources.shipping_methods.name"),
+      value: shipment.shipping_method?.name,
+    },
+    {
+      label: t("apps.orders.shipments.tracking_number", {
+        count: Math.max(trackableParcels.length, 1),
+      }),
       // shown even when empty, so every shipment lists the same fields
-      field(
-        t("apps.orders.shipments.tracking_number"),
-        parcelsWithTracking.length === 0
-          ? "-"
-          : parcelsWithTracking.map((parcel) => (
-              // reversed, so the copy button sits before the number but is
-              // read after it, and as the last child it drops its bottom
-              // border; through `style`, as the class is not in the stylesheet
-              <div
-                key={parcel.id}
-                className="flex items-center gap-2"
-                style={{ flexDirection: "row-reverse" }}
-              >
-                <span className="break-all">{parcel.tracking_number}</span>
-                <CopyToClipboard
-                  value={parcel.tracking_number ?? undefined}
-                  showValue={false}
-                  className="shrink-0"
-                />
-              </div>
-            )),
-      ),
-    ],
-    [
-      field(t("apps.orders.shipments.total_items"), shipment.skus_count),
-      field(
-        isDelivered
-          ? t("apps.orders.shipments.delivered")
-          : t("common.estimated_delivery"),
-        arrivalDate == null
+      value:
+        trackableParcels.length === 0 ? null : (
+          <TrackingNumbers
+            numbers={trackableParcels.flatMap((parcel) =>
+              parcel.tracking_number == null ? [] : [parcel.tracking_number],
+            )}
+            shipmentLink={shipmentLink}
+          />
+        ),
+    },
+    {
+      label: t("apps.orders.shipments.items"),
+      value:
+        parcelsCount > 1
+          ? `${t("common.parcel_item", { count: itemsCount })} · ${t(
+              "apps.orders.shipments.parcels_count",
+              { count: parcelsCount },
+            )}`
+          : t("common.parcel_item", { count: itemsCount }),
+    },
+    {
+      label: dateLabel,
+      value:
+        isoDate == null
           ? null
           : formatDate({
               format: "date",
-              isoDate: arrivalDate,
+              isoDate,
               timezone: user?.timezone,
               locale: user?.locale,
             }),
-      ),
-    ],
+    },
   ]
 
-  const viewDetails = canAccess("shipments")
-    ? navigateTo({ app: "shipments", resourceId: shipment.id })
-    : null
+  const canTrack = hasCarrier && trackableParcels.length > 0
 
   // a borderless white surface on the accordion's gray: `Card` always draws a
   // border, and an override class would lose to its own in the stylesheet order
   return (
     <div className="bg-white rounded p-6">
-      <ShipmentFields rows={rows} />
-      <Hr className="my-6" />
-      <div className="flex flex-wrap gap-4">
-        <TrackShipping
-          shipment={shipment}
-          parcels={parcelsWithTracking.filter(hasTrackingEvents)}
-        />
-        {/* wrapped like the track button: a button's padding would count
-            toward its flex basis and make it wider than its sibling */}
-        {viewDetails != null && (
-          <div className="flex-1 min-w-0">
-            <Button
-              variant="secondary"
-              size="small"
-              fullWidth
-              alignItems="center"
-              {...viewDetails}
-            >
-              {t("apps.orders.actions.view_details")}
-            </Button>
+      <DescriptionList items={items} />
+      {(canTrack || shipmentLink != null) && (
+        <>
+          <Hr className="my-6" />
+          {/* each button is wrapped: a button's padding would count toward
+              its flex basis and make it wider than its sibling */}
+          <div className="flex flex-wrap gap-4">
+            {canTrack && (
+              <div className="flex-1 min-w-0">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="small"
+                  fullWidth
+                  alignItems="center"
+                  onClick={() => {
+                    setIsTracking(true)
+                  }}
+                >
+                  <Icon name="mapPin" size={16} aria-hidden="true" />
+                  {t("apps.orders.shipments.track")}
+                </Button>
+                <ShipmentTrackingModal
+                  shipment={shipment}
+                  show={isTracking}
+                  onClose={() => {
+                    setIsTracking(false)
+                  }}
+                />
+              </div>
+            )}
+            {shipmentLink != null && (
+              <div className="flex-1 min-w-0">
+                <Button
+                  variant="secondary"
+                  size="small"
+                  fullWidth
+                  alignItems="center"
+                  {...shipmentLink}
+                >
+                  {t("apps.orders.actions.view_details")}
+                </Button>
+              </div>
+            )}
           </div>
-        )}
-      </div>
+        </>
+      )}
     </div>
   )
 }

@@ -1,8 +1,10 @@
 import {
+  getShipmentPurchaseStatus,
   isMockedId,
   useCoreApi,
   useTranslation,
 } from "@commercelayer/app-elements"
+import type { Shipment } from "@commercelayer/sdk"
 import isEmpty from "lodash-es/isEmpty"
 import { makeShipment } from "#mocks"
 
@@ -48,6 +50,12 @@ export function useShipmentDetails(
     {
       isPaused: () => paused,
       fallbackData: makeShipment(),
+      // a label purchase runs in the background: its outcome shows up on the
+      // page even when nobody is waiting for it in the purchase modal
+      refreshInterval: (latest) =>
+        latest != null && getShipmentPurchaseStatus(latest) === "purchasing"
+          ? 3000
+          : 0,
       ...(shouldRevalidate
         ? {}
         : {
@@ -59,20 +67,7 @@ export function useShipmentDetails(
     },
   )
 
-  const isPurchasing =
-    shipment.purchase_started_at != null &&
-    shipment.purchase_completed_at == null
-  const isPurchased =
-    shipment.purchase_started_at != null &&
-    shipment.purchase_completed_at != null
-
-  // Purchase error state cannot be reproduces in easypost sandbox. A real case example would be:
-  //  purchase_error_code: 'SHIPMENT.POSTAGE.FAILURE',
-  //  purchase_error_message: 'The system could not verify your shipping account number. Please correct this number and resubmit.For assistance call DHL customer services',
-  const purchaseError =
-    shipment.purchase_failed_at != null
-      ? `${shipment.purchase_error_code} ${shipment.purchase_error_message ?? t("apps.shipments.details.purchase_label_error")}`
-      : null
+  const purchaseError = getPurchaseError(shipment, t)
 
   return {
     shipment,
@@ -80,34 +75,27 @@ export function useShipmentDetails(
     mutateShipment,
     isValidating,
     error,
-    isPurchasing,
-    isPurchased,
     purchaseError,
   }
 }
 
-export function useShipmentRates(shipmentId: string) {
-  const { isLoading: isRefreshing } = useCoreApi(
-    "shipments",
-    "update",
-    [
-      {
-        id: shipmentId,
-        _get_rates: true,
-      },
-      { include: shipmentIncludeAttribute },
-    ],
-    {
-      isPaused: () => isMockedId(shipmentId),
-      fallbackData: makeShipment(),
-      revalidateIfStale: false,
-      revalidateOnFocus: false,
-      revalidateOnMount: true,
-      revalidateOnReconnect: false,
-    },
-  )
-
-  return {
-    isRefreshing,
+/**
+ * Why the last label purchase failed, if it did. The sandbox carriers never
+ * fail a purchase: a real one reports a code such as
+ * `SHIPMENT.POSTAGE.FAILURE` with the carrier's own message.
+ */
+export function getPurchaseError(
+  shipment: Shipment,
+  t: ReturnType<typeof useTranslation>["t"],
+): string | null {
+  if (getShipmentPurchaseStatus(shipment) !== "failed") {
+    return null
   }
+  return [
+    shipment.purchase_error_code,
+    shipment.purchase_error_message ??
+      t("apps.shipments.details.purchase_label_error"),
+  ]
+    .filter((part) => part != null && part !== "")
+    .join(" ")
 }
