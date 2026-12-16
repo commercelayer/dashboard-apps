@@ -143,7 +143,7 @@ const PickingList: FC<{ shipment: Shipment }> = ({ shipment }) => {
   if (arrivingList.length === 0) {
     return (
       <GrayBox>
-        <WhiteCard>
+        <WhiteCard closed>
           <ResourceLineItems items={pickingList} />
         </WhiteCard>
       </GrayBox>
@@ -163,7 +163,7 @@ const PickingList: FC<{ shipment: Shipment }> = ({ shipment }) => {
             />
           }
         >
-          <WhiteCard>
+          <WhiteCard closed>
             <ResourceLineItems items={pickingList} />
           </WhiteCard>
         </Accordion.Item>
@@ -178,7 +178,7 @@ const PickingList: FC<{ shipment: Shipment }> = ({ shipment }) => {
           />
         }
       >
-        <WhiteCard>
+        <WhiteCard closed>
           <ResourceLineItems
             items={arrivingList}
             renderItemDetails={(item) => {
@@ -252,7 +252,13 @@ const PackingList: FC<{
         )}
         {parcels.map((parcel, index) => (
           <ParcelEntry
-            key={parcel.id}
+            // a new parcel is listed before its id comes back from the form:
+            // the new key mounts it again, open
+            key={
+              createdParcelIds.includes(parcel.id)
+                ? `${parcel.id}-created`
+                : parcel.id
+            }
             parcel={parcel}
             position={index + 1}
             defaultOpen={createdParcelIds.includes(parcel.id)}
@@ -324,7 +330,7 @@ const PackedList: FC<{ shipment: Shipment }> = ({ shipment }) => {
           />
         }
       >
-        <WhiteCard>
+        <WhiteCard closed>
           <ResourceLineItems items={items} />
         </WhiteCard>
       </Accordion.Item>
@@ -411,6 +417,22 @@ const GrayBox: FC<{ children: ReactNode }> = ({ children }) => (
 /**
  * A borderless white surface on the box's gray: `Card` always draws a border.
  */
-const WhiteCard: FC<{ children: ReactNode }> = ({ children }) => (
-  <div className="bg-white rounded p-6">{children}</div>
+/**
+ * A white card for a list of items. When nothing follows the list, `closed`
+ * drops the border and the padding under its last item, as in a `Card`, and
+ * the first item's own top padding stands for the card's.
+ */
+const WhiteCard: FC<{ children: ReactNode; closed?: boolean }> = ({
+  children,
+  closed = false,
+}) => (
+  <div
+    className={
+      closed
+        ? "boxed-container bg-white rounded px-6 pb-6"
+        : "bg-white rounded p-6"
+    }
+  >
+    {children}
+  </div>
 )
