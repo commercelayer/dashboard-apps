@@ -218,6 +218,7 @@ function ExportRowActions({ job }: { job: Export }): React.JSX.Element | null {
         key="cancel"
         icon="xCircle"
         label="Cancel"
+        variant="danger"
         onClick={() => {
           showCancelDialog()
         }}

@@ -199,6 +199,7 @@ const CouponRowActions: FC<{
             <DropdownDivider />
             <DropdownItem
               label="Delete"
+              variant="danger"
               onClick={() => {
                 showDeleteDialog()
               }}

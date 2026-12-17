@@ -69,6 +69,7 @@ export function usePaymentLinkActions({
       <DropdownItem
         key="cancel-link"
         label="Cancel link"
+        variant="danger"
         icon="x"
         onClick={showCancelDialog}
       />,

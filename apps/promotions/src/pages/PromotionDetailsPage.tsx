@@ -678,6 +678,7 @@ const SectionActivationRules = withSkeletonTemplate<{
                               <>
                                 <DropdownItem
                                   label="Delete"
+                                  variant="danger"
                                   onClick={() => {
                                     switch (rule.promotionRule.type) {
                                       case "custom_promotion_rules": {

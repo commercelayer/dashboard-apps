@@ -108,6 +108,7 @@ function TagRowActions({ tag }: { tag: Tag }): React.JSX.Element {
       <DropdownItem
         key="delete"
         icon="trash"
+        variant="danger"
         label="Delete"
         onClick={() => {
           showDeleteDialog()
