@@ -1,6 +1,7 @@
 import {
   Badge,
   Button,
+  type DropdownItemProps,
   EmptyState,
   formatDateWithPredicate,
   getCustomerStatusName,
@@ -102,16 +103,18 @@ export function CustomerDetails(): React.JSX.Element {
 
   const pageTitle = `${customer.email}`
 
+  // a single group: the toolbar dropdown has no separators, and the resource
+  // inspector is the only button left in the toolbar
+  const dropdownItems: DropdownItemProps[] = []
   const pageToolbar: PageHeadingProps["toolbar"] = {
     buttons: [],
-    dropdownItems: [],
+    dropdownItems: [dropdownItems],
   }
 
   if (canUser("update", "customers")) {
-    pageToolbar.buttons?.push({
+    dropdownItems.push({
       label: t("common.edit"),
-      size: "small",
-      variant: "secondary",
+      icon: "pencilSimple",
       onClick: () => {
         setIsEditOpen(true)
       },
@@ -119,14 +122,13 @@ export function CustomerDetails(): React.JSX.Element {
   }
 
   if (enableResetPassword) {
-    pageToolbar.dropdownItems?.push([
-      {
-        label: "Reset Password",
-        onClick: () => {
-          setIsResetPasswordOpen(true)
-        },
+    dropdownItems.push({
+      label: "Reset Password",
+      icon: "key",
+      onClick: () => {
+        setIsResetPasswordOpen(true)
       },
-    ])
+    })
   }
 
   if (extras?.openResourceModal != null) {
@@ -139,14 +141,14 @@ export function CustomerDetails(): React.JSX.Element {
   }
 
   if (canBeDeleted || canBeAnonymized) {
-    pageToolbar.dropdownItems?.push([
-      {
-        label: t("common.delete"),
-        onClick: () => {
-          show()
-        },
+    dropdownItems.push({
+      label: t("common.delete"),
+      icon: "trash",
+      variant: "danger",
+      onClick: () => {
+        show()
       },
-    ])
+    })
   }
 
   if (error != null) {

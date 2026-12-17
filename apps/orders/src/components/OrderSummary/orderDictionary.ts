@@ -129,7 +129,7 @@ export function getTriggerAttributeName(
     _archive: t("apps.orders.actions.archive"),
     _cancel: t("apps.orders.actions.cancel"),
     _capture: t("apps.orders.actions.capture_payment"),
-    _refund: t("apps.orders.actions.refund"),
+    _refund: t("apps.orders.actions.refund_payment"),
     _unarchive: t("apps.orders.actions.unarchive"),
     _place: t("apps.orders.actions.place"),
     _fulfill: "Mark as fulfilled",

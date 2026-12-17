@@ -1,4 +1,7 @@
-import type { TriggerAttribute } from "@commercelayer/app-elements"
+import type {
+  DropdownItemProps,
+  TriggerAttribute,
+} from "@commercelayer/app-elements"
 import type { StockTransfer, StockTransferUpdate } from "@commercelayer/sdk"
 
 type ActionVariant = "primary" | "secondary"
@@ -6,6 +9,11 @@ type ActionVariant = "primary" | "secondary"
 interface TriggerAction {
   triggerAttribute: UITriggerAttributes
   variant?: ActionVariant
+  /**
+   * Not a button in the page: the action shows only in the toolbar dropdown.
+   * Cancel is always one of them, in every status. The other actions have
+   * their button next to the stock items, and the dropdown leaves them out.
+   */
   hidden?: true
 }
 
@@ -16,7 +24,7 @@ export function getStockTransferTriggerActions(
     case "upcoming":
     case "on_hold":
       return [
-        { triggerAttribute: "_cancel", variant: "secondary" },
+        { triggerAttribute: "_cancel", hidden: true },
         { triggerAttribute: "_picking", variant: "primary" },
       ]
     case "picking":
@@ -38,7 +46,7 @@ export function getStockTransferTriggerActions(
       return [
         {
           triggerAttribute: "_cancel",
-          variant: "secondary",
+          hidden: true,
         },
         {
           triggerAttribute: "_complete",
@@ -73,4 +81,36 @@ export function getStockTransferTriggerAttributeName(
   }
 
   return dictionary[triggerAttribute]
+}
+
+/**
+ * The icon of a trigger in the toolbar dropdown.
+ */
+export function getStockTransferTriggerAttributeIcon(
+  triggerAttribute: UITriggerAttributes,
+): DropdownItemProps["icon"] {
+  const dictionary: Record<typeof triggerAttribute, DropdownItemProps["icon"]> =
+    {
+      _upcoming: "calendarBlank",
+      _on_hold: "pause",
+      _picking: "handGrabbing",
+      _in_transit: "truck",
+      _complete: "flagCheckered",
+      _cancel: "xCircle",
+    }
+
+  return dictionary[triggerAttribute]
+}
+
+/**
+ * Cancel is the only trigger that throws the transfer away.
+ */
+export function getStockTransferTriggerAttributeVariant(
+  triggerAttribute: UITriggerAttributes,
+): DropdownItemProps["variant"] {
+  if (triggerAttribute === "_cancel") {
+    return "danger"
+  }
+
+  return undefined
 }

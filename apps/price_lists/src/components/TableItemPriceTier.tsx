@@ -67,6 +67,7 @@ export const TableItemPriceTier = withSkeletonTemplate<Props>(
     const contextMenuDelete = canUser("destroy", sdkResource) && (
       <DropdownItem
         label="Delete"
+        variant="danger"
         onClick={() => {
           showDeleteDialog()
         }}

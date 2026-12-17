@@ -160,19 +160,23 @@ export function useOrderToolbar({ order }: { order: Order }): OrderToolbar {
 }
 
 /**
- * The dropdown's groups: the actions on this order, then "Duplicate order",
- * which makes a new one, in a group of its own. An empty group is left out.
+ * The dropdown's single group, as every toolbar has: the actions on this order,
+ * then Duplicate. Without any item there is no group at all.
  */
 function getDropdownItemsGroups(
   orderActions: DropdownItemProps[],
   duplicateItem: DropdownItemProps | undefined,
 ): DropdownItemProps[][] {
-  const groups = [orderActions]
+  const items = [...orderActions]
   if (duplicateItem != null) {
-    groups.push([duplicateItem])
+    items.push(duplicateItem)
   }
 
-  return groups.filter((group) => group.length > 0)
+  if (items.length === 0) {
+    return []
+  }
+
+  return [items]
 }
 
 type UITriggerAttributes = Parameters<typeof getTriggerAttributeName>[0]

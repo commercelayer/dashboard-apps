@@ -1,5 +1,6 @@
 import {
   Button,
+  type DropdownItemProps,
   EmptyState,
   PageHeading,
   type PageHeadingProps,
@@ -62,36 +63,37 @@ export const BundleDetails: FC = () => {
 
   const pageTitle = bundle.name ?? "Bundles"
 
+  // a single group: the toolbar dropdown has no separators
+  const dropdownItems: DropdownItemProps[] = []
   const pageToolbar: PageHeadingProps["toolbar"] = {
     buttons: [],
-    dropdownItems: [],
+    dropdownItems: [dropdownItems],
   }
 
   if (canUser("update", "bundles")) {
-    pageToolbar.dropdownItems?.push([
-      {
-        label: "Edit",
-        onClick: () => {
-          setLocation(
-            appRoutes.edit.makePath(
-              { bundleId },
-              new URLSearchParams(queryString).toString(),
-            ),
-          )
-        },
+    dropdownItems.push({
+      label: "Edit",
+      icon: "pencilSimple",
+      onClick: () => {
+        setLocation(
+          appRoutes.edit.makePath(
+            { bundleId },
+            new URLSearchParams(queryString).toString(),
+          ),
+        )
       },
-    ])
+    })
   }
 
   if (canUser("destroy", "bundles")) {
-    pageToolbar.dropdownItems?.push([
-      {
-        label: "Delete",
-        onClick: () => {
-          showDeleteDialog()
-        },
+    dropdownItems.push({
+      label: "Delete",
+      icon: "trash",
+      variant: "danger",
+      onClick: () => {
+        showDeleteDialog()
       },
-    ])
+    })
   }
 
   if (extras?.openResourceModal != null) {

@@ -1,5 +1,6 @@
 import {
   Button,
+  type DropdownItemProps,
   EmptyState,
   PageHeading,
   type PageHeadingProps,
@@ -84,36 +85,37 @@ export const StockItemDetails: FC = () => {
 
   const pageTitle = stockItem?.sku?.name
 
+  // a single group: the toolbar dropdown has no separators
+  const dropdownItems: DropdownItemProps[] = []
   const pageToolbar: PageHeadingProps["toolbar"] = {
     buttons: [],
-    dropdownItems: [],
+    dropdownItems: [dropdownItems],
   }
 
   if (canUser("update", "stock_items")) {
-    pageToolbar.dropdownItems?.push([
-      {
-        label: "Edit",
-        onClick: () => {
-          setLocation(
-            appRoutes.editStockItem.makePath(
-              stockItemId,
-              new URLSearchParams(queryString).toString(),
-            ),
-          )
-        },
+    dropdownItems.push({
+      label: "Edit",
+      icon: "pencilSimple",
+      onClick: () => {
+        setLocation(
+          appRoutes.editStockItem.makePath(
+            stockItemId,
+            new URLSearchParams(queryString).toString(),
+          ),
+        )
       },
-    ])
+    })
   }
 
   if (canUser("destroy", "stock_items")) {
-    pageToolbar.dropdownItems?.push([
-      {
-        label: "Delete",
-        onClick: () => {
-          showDeleteDialog()
-        },
+    dropdownItems.push({
+      label: "Delete",
+      icon: "trash",
+      variant: "danger",
+      onClick: () => {
+        showDeleteDialog()
       },
-    ])
+    })
   }
 
   if (extras?.openResourceModal != null) {

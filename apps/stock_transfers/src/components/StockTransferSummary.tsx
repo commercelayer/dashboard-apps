@@ -4,7 +4,6 @@ import {
   Section,
   Spacer,
   Text,
-  useConfirmDialog,
   withSkeletonTemplate,
 } from "@commercelayer/app-elements"
 import type { StockTransfer } from "@commercelayer/sdk"
@@ -20,6 +19,8 @@ interface Props {
 
 export const StockTransferSummary = withSkeletonTemplate<Props>(
   ({ stockTransfer }): React.JSX.Element => {
+    // Cancel is never among them: it lives in the toolbar dropdown, with the
+    // confirm dialog of the details page
     const triggerActions = getStockTransferTriggerActions(stockTransfer).filter(
       (action) => action.hidden == null,
     )
@@ -27,8 +28,6 @@ export const StockTransferSummary = withSkeletonTemplate<Props>(
     const { isLoading, errors, dispatch } = useTriggerAttribute(
       stockTransfer.id,
     )
-
-    const { show: showCancelDialog, ConfirmDialog } = useConfirmDialog()
 
     if (stockTransfer.line_item == null) return <></>
 
@@ -50,11 +49,6 @@ export const StockTransferSummary = withSkeletonTemplate<Props>(
                 variant: triggerAction.variant,
                 disabled: isLoading,
                 onClick: () => {
-                  if (triggerAction.triggerAttribute === "_cancel") {
-                    showCancelDialog()
-                    return
-                  }
-
                   void dispatch(triggerAction.triggerAttribute)
                 },
               }
@@ -62,20 +56,6 @@ export const StockTransferSummary = withSkeletonTemplate<Props>(
           />
         </div>
         {renderErrorMessages(errors)}
-        <ConfirmDialog
-          icon="x"
-          title={`Cancel stock transfer #${stockTransfer.number}`}
-          description="This action cannot be undone."
-          confirm={{
-            // not just "Cancel": the dialog's own dismiss button says that
-            label: getStockTransferTriggerAttributeName("_cancel"),
-            variant: "danger",
-            onClick: async () => {
-              await dispatch("_cancel")
-            },
-          }}
-          cancelLabel="Close"
-        />
       </Section>
     )
   },

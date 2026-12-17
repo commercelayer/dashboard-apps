@@ -23,7 +23,9 @@ import { StockTransferSummary } from "#components/StockTransferSummary"
 import { Timeline } from "#components/Timeline"
 import {
   getStockTransferTriggerActions,
+  getStockTransferTriggerAttributeIcon,
   getStockTransferTriggerAttributeName,
+  getStockTransferTriggerAttributeVariant,
 } from "#data/dictionaries"
 import { appRoutes } from "#data/routes"
 import { useStockTransferDetails } from "#hooks/useStockTransferDetails"
@@ -83,42 +85,38 @@ export function StockTransferDetails(): React.JSX.Element {
     )
   }
 
-  const triggerDropDownItems: DropdownItemProps[][] = triggerMenuActions
-    .toReversed()
-    .reduce<DropdownItemProps[][]>((acc, triggerAction, idx) => {
-      const dropdownItem = {
-        label: getStockTransferTriggerAttributeName(
-          triggerAction.triggerAttribute,
-        ),
-        onClick: () => {
-          // cancel action has its own modal
-          if (triggerAction.triggerAttribute === "_cancel") {
-            showCancelDialog()
-            return
-          }
-          void dispatch(triggerAction.triggerAttribute)
-        },
-      }
-
-      const isLast = idx === triggerMenuActions.length - 1
-
-      if (isLast) {
-        acc.push([dropdownItem])
-      } else {
-        const [firstGroup] = acc
-        if (firstGroup != null) {
-          firstGroup.push(dropdownItem)
-        } else {
-          acc.push([dropdownItem])
+  // as in shipments, the dropdown leaves out the actions that already have a
+  // button in the page, next to the stock items: it holds only the hidden
+  // ones, in a single group as the dropdown has no separators
+  const triggerDropDownItems: DropdownItemProps[] = triggerMenuActions
+    .filter((triggerAction) => triggerAction.hidden === true)
+    .map((triggerAction) => ({
+      label: getStockTransferTriggerAttributeName(
+        triggerAction.triggerAttribute,
+      ),
+      icon: getStockTransferTriggerAttributeIcon(
+        triggerAction.triggerAttribute,
+      ),
+      variant: getStockTransferTriggerAttributeVariant(
+        triggerAction.triggerAttribute,
+      ),
+      onClick: () => {
+        // cancel action has its own modal
+        if (triggerAction.triggerAttribute === "_cancel") {
+          showCancelDialog()
+          return
         }
-      }
-
-      return acc
-    }, [])
+        void dispatch(triggerAction.triggerAttribute)
+      },
+    }))
 
   const pageToolbar: PageHeadingProps["toolbar"] = {
     buttons: [],
-    dropdownItems: triggerDropDownItems,
+    dropdownItems: [],
+  }
+
+  if (triggerDropDownItems.length > 0) {
+    pageToolbar.dropdownItems?.push(triggerDropDownItems)
   }
 
   if (extras?.openResourceModal != null) {

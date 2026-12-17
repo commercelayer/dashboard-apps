@@ -120,17 +120,17 @@ export const SkuDetails: FC = () => {
 
   const pageTitle = sku.name
 
+  // a single group: the toolbar dropdown has no separators
+  const dropdownItems: DropdownItemProps[] = []
   const pageToolbar: PageHeadingProps["toolbar"] = {
     buttons: [],
-    dropdownItems: [],
+    dropdownItems: [dropdownItems],
   }
 
-  // Edit and Duplicate share a group, apart from the destructive action below
-  const editItems: DropdownItemProps[] = []
-
   if (canUser("update", "skus")) {
-    editItems.push({
+    dropdownItems.push({
       label: "Edit",
+      icon: "pencilSimple",
       onClick: () => {
         setLocation(
           appRoutes.edit.makePath(
@@ -143,8 +143,9 @@ export const SkuDetails: FC = () => {
   }
 
   if (canUser("create", "skus")) {
-    editItems.push({
+    dropdownItems.push({
       label: "Duplicate",
+      icon: "copy",
       onClick: () => {
         setLocation(
           appRoutes.duplicate.makePath(
@@ -156,20 +157,15 @@ export const SkuDetails: FC = () => {
     })
   }
 
-  if (editItems.length > 0) {
-    pageToolbar.dropdownItems?.push(editItems)
-  }
-
-  // its own group, so a divider separates the destructive action
   if (canUser("destroy", "skus")) {
-    pageToolbar.dropdownItems?.push([
-      {
-        label: "Delete",
-        onClick: () => {
-          show()
-        },
+    dropdownItems.push({
+      label: "Delete",
+      icon: "trash",
+      variant: "danger",
+      onClick: () => {
+        show()
       },
-    ])
+    })
   }
 
   if (extras?.openResourceModal != null) {

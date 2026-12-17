@@ -1,4 +1,8 @@
-import type { BadgeProps, TriggerAttribute } from "@commercelayer/app-elements"
+import type {
+  BadgeProps,
+  IconProps,
+  TriggerAttribute,
+} from "@commercelayer/app-elements"
 import type {
   OrderSubscription,
   OrderSubscriptionUpdate,
@@ -44,6 +48,18 @@ export function getOrderSubscriptionTriggerActionName(
   return dictionary[triggerAttribute]
 }
 
+export function getOrderSubscriptionTriggerActionIcon(
+  triggerAttribute: UITriggerAttributes,
+): IconProps["name"] {
+  const dictionary: Record<typeof triggerAttribute, IconProps["name"]> = {
+    _activate: "playCircle",
+    _deactivate: "stopCircle",
+    _cancel: "xCircle",
+  }
+
+  return dictionary[triggerAttribute]
+}
+
 /**
  * Badge variant for a subscription status. `pending` is recoverable rather than
  * broken — it warns; the terminal and dormant states are neutral.
@@ -81,4 +97,14 @@ export function getSubscriptionStatusName(
     default:
       return ""
   }
+}
+
+/**
+ * A negative action turns the subscription off: the toolbar dropdown lists it
+ * at the bottom, right above Cancel.
+ */
+export function isOrderSubscriptionTriggerActionNegative(
+  triggerAttribute: UITriggerAttributes,
+): boolean {
+  return triggerAttribute === "_deactivate"
 }

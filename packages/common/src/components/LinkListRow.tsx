@@ -119,6 +119,7 @@ export const LinkListRow = ({
               {canUser("destroy", "links") && (
                 <DropdownItem
                   label="Delete"
+                  variant="danger"
                   onClick={() => {
                     open()
                   }}
