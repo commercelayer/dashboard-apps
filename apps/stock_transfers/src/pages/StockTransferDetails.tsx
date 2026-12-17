@@ -85,10 +85,11 @@ export function StockTransferDetails(): React.JSX.Element {
     )
   }
 
-  // a single group: the toolbar dropdown has no separators. The actions come
-  // with Cancel first, which goes last in the dropdown.
+  // as in shipments, the dropdown leaves out the actions that already have a
+  // button in the page, next to the stock items: it holds only the hidden
+  // ones, in a single group as the dropdown has no separators
   const triggerDropDownItems: DropdownItemProps[] = triggerMenuActions
-    .toReversed()
+    .filter((triggerAction) => triggerAction.hidden === true)
     .map((triggerAction) => ({
       label: getStockTransferTriggerAttributeName(
         triggerAction.triggerAttribute,
@@ -111,7 +112,11 @@ export function StockTransferDetails(): React.JSX.Element {
 
   const pageToolbar: PageHeadingProps["toolbar"] = {
     buttons: [],
-    dropdownItems: [triggerDropDownItems],
+    dropdownItems: [],
+  }
+
+  if (triggerDropDownItems.length > 0) {
+    pageToolbar.dropdownItems?.push(triggerDropDownItems)
   }
 
   if (extras?.openResourceModal != null) {

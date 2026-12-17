@@ -9,6 +9,11 @@ type ActionVariant = "primary" | "secondary"
 interface TriggerAction {
   triggerAttribute: UITriggerAttributes
   variant?: ActionVariant
+  /**
+   * Not a button in the page: the action shows only in the toolbar dropdown.
+   * Cancel is always one of them, in every status. The other actions have
+   * their button next to the stock items, and the dropdown leaves them out.
+   */
   hidden?: true
 }
 
@@ -19,7 +24,7 @@ export function getStockTransferTriggerActions(
     case "upcoming":
     case "on_hold":
       return [
-        { triggerAttribute: "_cancel", variant: "secondary" },
+        { triggerAttribute: "_cancel", hidden: true },
         { triggerAttribute: "_picking", variant: "primary" },
       ]
     case "picking":
@@ -41,7 +46,7 @@ export function getStockTransferTriggerActions(
       return [
         {
           triggerAttribute: "_cancel",
-          variant: "secondary",
+          hidden: true,
         },
         {
           triggerAttribute: "_complete",
