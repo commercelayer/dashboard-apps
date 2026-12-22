@@ -98,6 +98,7 @@ function ReturnDetails(): React.JSX.Element {
     pageToolbar.dropdownItems?.push([
       {
         label: getReturnTriggerAttributeName(archiveTrigger),
+        icon: getArchiveTriggerIcon(archiveTrigger),
         disabled: isTriggering,
         onClick: () => {
           void dispatchTrigger(archiveTrigger)
@@ -174,3 +175,17 @@ function ReturnDetails(): React.JSX.Element {
 }
 
 export default ReturnDetails
+
+/**
+ * The icon of the archive action, the same pair orders uses: archiving hides
+ * the return, unarchiving shows it again.
+ */
+function getArchiveTriggerIcon(
+  trigger: "_archive" | "_unarchive",
+): "eyeSlash" | "eye" {
+  if (trigger === "_archive") {
+    return "eyeSlash"
+  }
+
+  return "eye"
+}

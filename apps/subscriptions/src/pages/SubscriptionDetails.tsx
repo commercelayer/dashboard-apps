@@ -2,6 +2,7 @@ import {
   Alert,
   Badge,
   Button,
+  type DropdownItemProps,
   EmptyState,
   formatDateWithPredicate,
   type PageHeadingProps,
@@ -22,9 +23,11 @@ import { SubscriptionOrders } from "#components/SubscriptionOrders"
 import { SubscriptionPayment } from "#components/SubscriptionPayment"
 import {
   getOrderSubscriptionTriggerAction,
+  getOrderSubscriptionTriggerActionIcon,
   getOrderSubscriptionTriggerActionName,
   getSubscriptionStatusBadgeVariant,
   getSubscriptionStatusName,
+  isOrderSubscriptionTriggerActionNegative,
 } from "#data/dictionaries"
 import { appRoutes } from "#data/routes"
 import { useSubscriptionDetails } from "#hooks/useSubscriptionDetails"
@@ -115,44 +118,50 @@ function SubscriptionDetails(): React.JSX.Element {
     subscription.status !== "cancelled"
   ) {
     const triggerAction = getOrderSubscriptionTriggerAction(subscription)
-    const showMainAction =
-      subscription.status === "active" ||
-      subscription.status === "inactive" ||
-      subscription.status === "pending"
-
-    if (showMainAction) {
-      pageToolbar?.buttons?.push({
-        label:
-          triggerAction?.triggerAttribute != null
-            ? getOrderSubscriptionTriggerActionName(
-                triggerAction?.triggerAttribute,
-              )
-            : "",
-        size: "small",
-        variant: "primary",
-        onClick: () => {
-          if (triggerAction != null) {
-            void dispatch(triggerAction.triggerAttribute)
-          }
-        },
-      })
+    // a single group: the toolbar dropdown has no separators, and the
+    // resource inspector is the only button left in the toolbar
+    const dropdownItems: DropdownItemProps[] = []
+    const triggerItem = triggerAction != null && {
+      label: getOrderSubscriptionTriggerActionName(
+        triggerAction.triggerAttribute,
+      ),
+      icon: getOrderSubscriptionTriggerActionIcon(
+        triggerAction.triggerAttribute,
+      ),
+      onClick: () => {
+        void dispatch(triggerAction.triggerAttribute)
+      },
     }
-    pageToolbar?.dropdownItems?.push([
-      {
-        label: "Edit",
-        onClick: () => {
-          setLocation(appRoutes.edit.makePath({ subscriptionId }))
-        },
+    const isNegativeTriggerAction =
+      triggerAction != null &&
+      isOrderSubscriptionTriggerActionNegative(triggerAction.triggerAttribute)
+
+    if (triggerItem !== false && !isNegativeTriggerAction) {
+      dropdownItems.push(triggerItem)
+    }
+
+    dropdownItems.push({
+      label: "Edit",
+      icon: "pencilSimple",
+      onClick: () => {
+        setLocation(appRoutes.edit.makePath({ subscriptionId }))
       },
-    ])
-    pageToolbar?.dropdownItems?.push([
-      {
-        label: "Cancel subscription",
-        onClick: () => {
-          showCancelDialog()
-        },
+    })
+
+    // a negative action sits right above Cancel
+    if (triggerItem !== false && isNegativeTriggerAction) {
+      dropdownItems.push(triggerItem)
+    }
+
+    dropdownItems.push({
+      label: "Cancel",
+      icon: "xCircle",
+      variant: "danger",
+      onClick: () => {
+        showCancelDialog()
       },
-    ])
+    })
+    pageToolbar?.dropdownItems?.push(dropdownItems)
   }
 
   if (extras?.openResourceModal != null) {

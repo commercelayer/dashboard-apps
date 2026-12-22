@@ -166,6 +166,7 @@ function ImportRowActions({ job }: { job: Import }): React.JSX.Element | null {
         key="cancel"
         icon="xCircle"
         label="Cancel"
+        variant="danger"
         onClick={() => {
           showCancelDialog()
         }}
