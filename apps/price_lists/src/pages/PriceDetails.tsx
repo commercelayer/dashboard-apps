@@ -188,7 +188,7 @@ export function PriceDetails(): React.JSX.Element {
             title={`Delete price for ${price?.sku?.code}`}
             description="This action cannot be undone."
             confirm={{
-              label: "Delete price",
+              label: "Delete",
               variant: "danger",
               onClick: async () => {
                 await sdkClient.prices.delete(price.id)

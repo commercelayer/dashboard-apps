@@ -200,7 +200,7 @@ export const WebhookDetails: FC = () => {
             title={`Delete webhook ${webhook.name}`}
             description="This action cannot be undone."
             confirm={{
-              label: "Delete webhook",
+              label: "Delete",
               variant: "danger",
               onClick: async () => {
                 await sdkClient.webhooks.delete(webhookId)

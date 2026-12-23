@@ -172,7 +172,7 @@ const ParcelList = withSkeletonTemplate<{
           title="Delete parcel"
           description="This action cannot be undone."
           confirm={{
-            label: "Delete parcel",
+            label: "Delete",
             variant: "danger",
             onClick: async () => {
               if (parcelToDelete == null) {

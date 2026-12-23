@@ -188,7 +188,7 @@ export const BundleDetails: FC = () => {
               title={`Delete bundle ${bundle.code}`}
               description="This action cannot be undone."
               confirm={{
-                label: "Delete bundle",
+                label: "Delete",
                 variant: "danger",
                 onClick: async () => {
                   await sdkClient.bundles.delete(bundle.id)

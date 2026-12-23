@@ -125,7 +125,7 @@ export const CustomerAddresses = withSkeletonTemplate<Props>(
             title={`Delete address for ${addressSetForDeletion?.address?.full_name}`}
             description="This action cannot be undone."
             confirm={{
-              label: "Delete address",
+              label: "Delete",
               variant: "danger",
               onClick: async () => {
                 await sdkClient.customer_addresses.delete(

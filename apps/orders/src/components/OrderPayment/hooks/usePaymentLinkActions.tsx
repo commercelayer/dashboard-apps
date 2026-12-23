@@ -86,7 +86,7 @@ export function usePaymentLinkActions({
           title="Cancel payment link?"
           description="The link stops working straight away and the customer can no longer pay through it."
           confirm={{
-            label: "Cancel link",
+            label: "Cancel",
             variant: "danger",
             onClick: async () => {
               await sdkClient.payment_links.update({

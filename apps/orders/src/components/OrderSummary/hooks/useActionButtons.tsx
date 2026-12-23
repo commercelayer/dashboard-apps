@@ -260,7 +260,7 @@ export const useActionButtons = ({ order }: { order: Order }) => {
       title="Cancel order?"
       description="This will cancel the order and void any payment authorizations."
       confirm={{
-        label: "Cancel order",
+        label: "Cancel",
         variant: "danger",
         onClick: async () => {
           await dispatch("_cancel")

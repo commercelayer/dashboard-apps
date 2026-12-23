@@ -156,7 +156,7 @@ const CouponRowActions: FC<{
         title={`Delete coupon ${coupon.code}`}
         description="This action cannot be undone."
         confirm={{
-          label: "Delete coupon",
+          label: "Delete",
           variant: "danger",
           onClick: async () => {
             // the list does not include the rule, so it is read before the

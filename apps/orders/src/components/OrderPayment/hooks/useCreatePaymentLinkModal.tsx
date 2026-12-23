@@ -203,7 +203,7 @@ export function useCreatePaymentLinkModal({
               methods.formState.isSubmitting
             }
           >
-            Create link
+            Create
           </Button>
         </Modal.Footer>
       </HookedForm>

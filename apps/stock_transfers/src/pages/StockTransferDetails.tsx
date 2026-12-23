@@ -204,7 +204,7 @@ export function StockTransferDetails(): React.JSX.Element {
           title={`Cancel stock transfer #${stockTransfer.number}`}
           description="This action cannot be undone."
           confirm={{
-            // not just "Cancel": the dialog's own dismiss button says that
+            // resolves to "Cancel": the dismiss button reads "Close"
             label: getStockTransferTriggerAttributeName("_cancel"),
             variant: "danger",
             onClick: async () => {

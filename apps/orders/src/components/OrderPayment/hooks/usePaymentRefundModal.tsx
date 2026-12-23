@@ -7,6 +7,7 @@ import {
   HookedInputCurrency,
   HookedInputSelect,
   Modal,
+  ModalFooterButtons,
   Spacer,
   useCoreSdkProvider,
   useTokenProvider,
@@ -192,18 +193,31 @@ export function usePaymentRefundModal({
           />
         </Modal.Body>
         <Modal.Footer>
-          <Button
-            fullWidth
-            type="submit"
-            disabled={
-              methods.watch("paymentCaptureId") == null ||
-              methods.watch("amountCents") == null ||
-              methods.watch("amountCents") === 0 ||
-              methods.formState.isSubmitting
-            }
-          >
-            Refund
-          </Button>
+          <ModalFooterButtons>
+            <Button
+              // Without this it defaults to `submit` inside the form and
+              // refunds instead of closing.
+              type="button"
+              size="small"
+              variant="secondary"
+              disabled={methods.formState.isSubmitting}
+              onClick={close}
+            >
+              Cancel
+            </Button>
+            <Button
+              type="submit"
+              size="small"
+              disabled={
+                methods.watch("paymentCaptureId") == null ||
+                methods.watch("amountCents") == null ||
+                methods.watch("amountCents") === 0 ||
+                methods.formState.isSubmitting
+              }
+            >
+              Refund
+            </Button>
+          </ModalFooterButtons>
         </Modal.Footer>
       </HookedForm>
     </PaymentActionModal>

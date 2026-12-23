@@ -101,7 +101,7 @@ export const TableItemPriceTier = withSkeletonTemplate<Props>(
             title={`Delete price ${type} tier ${resource.name}`}
             description="This action cannot be undone."
             confirm={{
-              label: `Delete price ${type} tier`,
+              label: "Delete",
               variant: "danger",
               onClick: async () => {
                 await sdkClient[sdkResource].delete(resource.id)

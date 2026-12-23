@@ -172,7 +172,7 @@ export const StockItemDetails: FC = () => {
             title={`Delete stock item for ${stockItem?.sku?.code}`}
             description="This action cannot be undone."
             confirm={{
-              label: "Delete stock item",
+              label: "Delete",
               variant: "danger",
               onClick: async () => {
                 await sdkClient.stock_items.delete(stockItem.id)

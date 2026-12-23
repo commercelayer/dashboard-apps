@@ -95,7 +95,7 @@ const CustomerWalletItem = withSkeletonTemplate<{
           title="Delete payment method"
           description="This action cannot be undone."
           confirm={{
-            label: "Delete payment method",
+            label: "Delete",
             variant: "danger",
             onClick: async () => {
               await sdkClient.customer_payment_sources.delete(
@@ -143,7 +143,7 @@ function CustomerPaymentWalletItem({
           title="Remove payment method"
           description="The customer can no longer pay with this card."
           confirm={{
-            label: "Remove payment method",
+            label: "Remove",
             variant: "danger",
             onClick: async () => {
               await sdkClient.payment_wallets.update({

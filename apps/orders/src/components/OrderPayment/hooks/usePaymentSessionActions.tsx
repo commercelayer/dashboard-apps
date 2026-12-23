@@ -202,7 +202,7 @@ export function usePaymentSessionActions({
           description={
             <PaymentBreakdown lines={[{ key: session.id, instrument }]} />
           }
-          confirmLabel="Void authorization"
+          confirmLabel="Void"
           confirmVariant="danger"
           onConfirm={() => {
             void voidFlow.run()
