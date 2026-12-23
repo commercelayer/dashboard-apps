@@ -289,7 +289,7 @@ export const SkuListDetails = (): React.JSX.Element => {
             title={`Delete SKU list ${skuList?.name}`}
             description="This action cannot be undone."
             confirm={{
-              label: "Delete SKU list",
+              label: "Delete",
               variant: "danger",
               onClick: async () => {
                 await sdkClient.sku_lists.delete(skuList.id)

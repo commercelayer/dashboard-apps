@@ -247,7 +247,7 @@ function SubscriptionDetails(): React.JSX.Element {
           title={`Cancel subscription ${pageTitle}`}
           description="This action cannot be undone."
           confirm={{
-            label: "Cancel subscription",
+            label: "Cancel",
             variant: "danger",
             onClick: async () => {
               await dispatch("_cancel")

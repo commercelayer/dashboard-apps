@@ -115,9 +115,8 @@ export const ReturnSummary = withSkeletonTemplate<Props>(
           title={`Cancel return #${returnObj.number}`}
           description="This action cannot be undone."
           confirm={{
-            // resolves to "Cancel return" — the same label as the action button,
-            // and not just "Cancel", which the dialog's dismiss button already says
-            label: getReturnTriggerAttributeName("_cancel"),
+            // the dismiss button reads "Close", so this one can say just "Cancel"
+            label: t("common.cancel"),
             variant: "danger",
             onClick: async () => {
               await dispatch("_cancel")

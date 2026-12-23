@@ -28,7 +28,7 @@ export const DeleteCouponButton = withSkeletonTemplate<{
         title={`Remove coupon ${order.coupon_code ?? ""}`}
         description="This action cannot be undone."
         confirm={{
-          label: "Remove coupon",
+          label: "Remove",
           variant: "danger",
           onClick: async () => {
             setIsDeleting(true)

@@ -68,9 +68,7 @@ export function CustomerDetails(): React.JSX.Element {
         title: `Delete customer ${customer?.email ?? ""}`,
         description: "This action cannot be undone.",
         confirm: {
-          label: t("common.delete_resource", {
-            resource: t("resources.customers.name").toLowerCase(),
-          }),
+          label: t("common.delete"),
           variant: "danger" as const,
           onClick: async () => {
             await sdkClient.customers.delete(customer.id).then(() => {

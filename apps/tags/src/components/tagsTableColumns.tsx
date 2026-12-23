@@ -128,7 +128,7 @@ function TagRowActions({ tag }: { tag: Tag }): React.JSX.Element {
           title={`Delete tag ${tag.name}`}
           description="This action cannot be undone."
           confirm={{
-            label: "Delete tag",
+            label: "Delete",
             variant: "danger",
             onClick: async () => {
               await sdkClient.tags.delete(tag.id)

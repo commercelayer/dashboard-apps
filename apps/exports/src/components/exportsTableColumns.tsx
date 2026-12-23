@@ -238,8 +238,8 @@ function ExportRowActions({ job }: { job: Export }): React.JSX.Element | null {
           title="Cancel export"
           description="This action cannot be undone."
           confirm={{
-            // not just "Cancel": the dialog's own dismiss button says that
-            label: "Cancel export",
+            // the dismiss button reads "Close", so this one can say just "Cancel"
+            label: "Cancel",
             variant: "danger",
             onClick: async () => {
               // a running export has to be stopped before it can be deleted

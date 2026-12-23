@@ -186,8 +186,8 @@ function ImportRowActions({ job }: { job: Import }): React.JSX.Element | null {
           title="Cancel import"
           description="This action cannot be undone."
           confirm={{
-            // not just "Cancel": the dialog's own dismiss button says that
-            label: "Cancel import",
+            // the dismiss button reads "Close", so this one can say just "Cancel"
+            label: "Cancel",
             variant: "danger",
             onClick: async () => {
               await sdkClient.imports.delete(job.id)

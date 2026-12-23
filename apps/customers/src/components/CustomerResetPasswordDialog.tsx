@@ -3,6 +3,7 @@ import {
   Button,
   CodeBlock,
   Modal,
+  ModalFooterButtons,
   Spacer,
   Text,
   toast,
@@ -32,7 +33,6 @@ export function CustomerResetPasswordDialog({
 }: Props): React.JSX.Element {
   const { sdkClient } = useCoreSdkProvider()
   const { settings } = useTokenProvider()
-  const { t } = useTranslation()
 
   const organizationSlug = settings.organizationSlug
   const clientId = settings.extras?.salesChannels?.at(0)?.client_id
@@ -103,33 +103,67 @@ export function CustomerResetPasswordDialog({
         )}
       </Modal.Body>
       <Modal.Footer>
-        {resetLink != null ? (
-          <Button variant="primary" onClick={onClose} fullWidth>
-            {t("common.close")}
-          </Button>
-        ) : (
-          <>
-            <Button
-              variant="primary"
-              disabled={isCreating || clientId == null}
-              onClick={() => {
-                void generateLink()
-              }}
-              fullWidth
-            >
-              Generate
-            </Button>
-            <Button
-              variant="secondary"
-              onClick={onClose}
-              disabled={isCreating}
-              fullWidth
-            >
-              {t("common.cancel")}
-            </Button>
-          </>
-        )}
+        <ModalFooterButtons>
+          <FooterActions
+            isGenerated={resetLink != null}
+            isCreating={isCreating}
+            canGenerate={clientId != null}
+            onClose={onClose}
+            onGenerate={() => {
+              void generateLink()
+            }}
+          />
+        </ModalFooterButtons>
       </Modal.Footer>
     </Modal>
+  )
+}
+
+/**
+ * The footer of the current step: once the link is generated the only action
+ * left is closing the dialog, before that it is Cancel + Generate.
+ */
+function FooterActions({
+  isGenerated,
+  isCreating,
+  canGenerate,
+  onClose,
+  onGenerate,
+}: {
+  isGenerated: boolean
+  isCreating: boolean
+  canGenerate: boolean
+  onClose: () => void
+  onGenerate: () => void
+}): React.JSX.Element {
+  const { t } = useTranslation()
+
+  if (isGenerated) {
+    return (
+      <Button variant="primary" size="small" onClick={onClose}>
+        {t("common.close")}
+      </Button>
+    )
+  }
+
+  return (
+    <>
+      <Button
+        variant="secondary"
+        size="small"
+        onClick={onClose}
+        disabled={isCreating}
+      >
+        {t("common.cancel")}
+      </Button>
+      <Button
+        variant="primary"
+        size="small"
+        disabled={isCreating || !canGenerate}
+        onClick={onGenerate}
+      >
+        Generate
+      </Button>
+    </>
   )
 }

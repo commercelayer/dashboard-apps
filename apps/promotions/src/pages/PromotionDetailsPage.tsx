@@ -231,7 +231,7 @@ function Page(
           title={`Delete promotion ${promotion.name}`}
           description="This action cannot be undone."
           confirm={{
-            label: "Delete promotion",
+            label: "Delete",
             variant: "danger",
             onClick: async () => {
               // the delete lives on the concrete promotion type, not on `promotions`

@@ -201,7 +201,7 @@ const GiftCardDetails: FC<PageProps<typeof appRoutes.details>> = ({
             title={`Delete gift card ${maskGiftCardCode(giftCard.code)}`}
             description="This action cannot be undone."
             confirm={{
-              label: "Delete gift card",
+              label: "Delete",
               variant: "danger",
               onClick: async () => {
                 await sdkClient.gift_cards.delete(giftCard.id)
