@@ -18,8 +18,8 @@ minimumReleaseAgeExclude:
 blockExoticSubdeps: false
 
 catalog:
-  '@commercelayer/app-elements': '10.2.1'
-  '@commercelayer/sdk': 8.1.0
+  '@commercelayer/app-elements': 'https://pkg.pr.new/commercelayer/app-elements/@commercelayer/app-elements@cf5f278'
+  '@commercelayer/sdk': 8.1.1
   '@hookform/resolvers': '^6.0.1'
   '@testing-library/jest-dom': '^6.10.0'
   '@testing-library/react': '^16.3.3'
@@ -31,7 +31,7 @@ catalog:
   cronstrue: '^3.31.0'
   date-fns: '^4.4.0'
   dotenv: '^17.4.2'
-  i18next: '^25.10.10'
+  i18next: '^27.2.16'
   jsdom: '^27.4.0'
   lodash-es: '^4.18.1'
   react: 19.3.0
@@ -42,7 +42,7 @@ catalog:
   swr: '^2.5.1'
   type-fest: '^5.10.0'
   typescript: '^5.9.3'
-  vite: '^7.3.7'
+  vite: '^7.3.8'
   vite-tsconfig-paths: '^5.1.4'
   vitest: '^4.1.12'
   wouter: '^3.13.0'
