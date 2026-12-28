@@ -54,7 +54,6 @@ const it: typeof en = {
       },
       actions: {
         create_parcel: "Crea collo",
-        remove_parcel: "Rimuovi collo",
         put_on_hold: "Metti in sospeso",
         start_picking: "Inizia prelievo",
         start_packing: "Inizia imballaggio",

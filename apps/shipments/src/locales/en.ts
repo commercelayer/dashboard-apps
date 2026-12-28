@@ -47,7 +47,6 @@ const en = {
       },
       actions: {
         create_parcel: "Create parcel",
-        remove_parcel: "Remove parcel",
         put_on_hold: "Put on hold",
         start_picking: "Start picking",
         start_packing: "Start packing",

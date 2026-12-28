@@ -285,7 +285,7 @@ const PackingList: FC<{
         title={t("apps.shipments.details.remove_parcel_title")}
         description={t("apps.shipments.details.remove_parcel_description")}
         confirm={{
-          label: t("apps.shipments.actions.remove_parcel"),
+          label: t("common.remove"),
           variant: "danger",
           onClick: async () => {
             if (parcelToRemove == null) {
