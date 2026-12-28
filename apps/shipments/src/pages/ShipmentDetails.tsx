@@ -7,24 +7,21 @@ import {
   ResourceAttachments,
   SkeletonTemplate,
   Spacer,
-  Text,
   useAppLinking,
   useTokenProvider,
   useTranslation,
 } from "@commercelayer/app-elements"
 import { ResourceInfoBlocks } from "dashboard-apps-common/src/components/ResourceInfoBlocks"
 import { getResourceModalButton } from "dashboard-apps-common/src/helpers/resourceModal"
-import isEmpty from "lodash-es/isEmpty"
 import { useRoute } from "wouter"
 import { ShipmentAddresses } from "#components/ShipmentAddresses"
 import { ShipmentInfo } from "#components/ShipmentInfo"
-import { ShipmentPackingList } from "#components/ShipmentPackingList"
+import { ShipmentItemsBox } from "#components/ShipmentItemsBox"
 import { ShipmentStatusBadge } from "#components/ShipmentStatusBadge"
 import { ShipmentTimeline } from "#components/ShipmentTimeline"
 import { appRoutes } from "#data/routes"
-import { useActiveStockTransfers } from "#hooks/useActiveStockTransfers"
+import { useWaitingForStockTransfersLabel } from "#hooks/useActiveStockTransfers"
 import { useShipmentDetails } from "#hooks/useShipmentDetails"
-import { useShipmentToolbar } from "#hooks/useShipmentToolbar"
 
 function ShipmentDetails(): React.JSX.Element {
   const {
@@ -40,8 +37,7 @@ function ShipmentDetails(): React.JSX.Element {
 
   const { shipment, isLoading, error, mutateShipment, purchaseError } =
     useShipmentDetails(shipmentId)
-  const pageToolbar = useShipmentToolbar({ shipment })
-  const activeStockTransfers = useActiveStockTransfers(shipment)
+  const waitingForStockTransfers = useWaitingForStockTransfersLabel(shipment)
 
   if (shipmentId === undefined || !canUser("read", "orders") || error != null) {
     return (
@@ -81,46 +77,33 @@ function ShipmentDetails(): React.JSX.Element {
 
   const pageTitle = `${t("resources.shipments.name")} #${shipment.number}`
 
-  if (extras?.openResourceModal != null) {
-    const resourceInspectorButton = getResourceModalButton(
-      "shipments",
-      shipment.id,
-      extras,
-    )
-    pageToolbar.props.buttons?.push(resourceInspectorButton)
-  }
+  // no menu of actions: every status change sits under the main box, and the
+  // order and the customer are links in the facts above it
+  const toolbarButtons =
+    extras?.openResourceModal != null
+      ? [getResourceModalButton("shipments", shipment.id, extras)]
+      : []
 
   return (
     <PageLayout
       mode={mode}
-      toolbar={pageToolbar.props}
+      toolbar={{ buttons: toolbarButtons }}
       title={
         <SkeletonTemplate isLoading={isLoading}>
           {pageTitle}
-          <ShipmentStatusBadge
-            shipment={shipment}
-            awaitingStockTransfer={
-              shipment.status === "on_hold" && activeStockTransfers.length > 0
-            }
-          />
+          <ShipmentStatusBadge shipment={shipment} />
         </SkeletonTemplate>
       }
       description={
         <SkeletonTemplate isLoading={isLoading}>
-          <div>
-            {formatDateWithPredicate({
-              predicate: t("common.updated"),
-              isoDate: shipment.updated_at,
-              timezone: user?.timezone,
-              locale: user?.locale,
-              format: "full",
-            })}
-          </div>
-          {!isEmpty(shipment.reference) && (
-            <div>
-              <Text variant="info">Ref. {shipment.reference}</Text>
-            </div>
-          )}
+          {formatDateWithPredicate({
+            predicate: t("common.updated"),
+            isoDate: shipment.updated_at,
+            timezone: user?.timezone,
+            locale: user?.locale,
+            format: "full",
+          })}
+          {waitingForStockTransfers != null && ` · ${waitingForStockTransfers}`}
         </SkeletonTemplate>
       }
       navigationButton={{
@@ -139,6 +122,9 @@ function ShipmentDetails(): React.JSX.Element {
       gap="only-top"
       fullWidth
       alert={
+        // only while buying labels is still the next step: a shipment moved on
+        // without them keeps the error of its last attempt
+        shipment.status === "packing" &&
         purchaseError != null && <Alert status="error">{purchaseError}</Alert>
       }
       sidebar={
@@ -158,10 +144,9 @@ function ShipmentDetails(): React.JSX.Element {
       // letting the sidebar sink to the bottom of the page
     >
       <SkeletonTemplate isLoading={isLoading}>
-        <pageToolbar.Components />
         <ShipmentInfo shipment={shipment} />
         <Spacer top="14">
-          <ShipmentPackingList shipment={shipment} />
+          <ShipmentItemsBox shipment={shipment} />
         </Spacer>
         <Spacer top="14">
           <ResourceAttachments
