@@ -107,7 +107,7 @@ function Page(
     onClick: () => {
       setLocation(
         appRoutes.editPromotion.makePath({
-          promotionId: promotion.id,
+          promotionId: props.params.promotionId,
         }),
       )
     },

@@ -1,3 +1,4 @@
+import { PlaceholderRouteGuard } from "dashboard-apps-common/src/components/PlaceholderRouteGuard"
 import type { FC } from "react"
 import { Route, Router, Switch, useRoute } from "wouter"
 import { appRoutes } from "#data/routes"
@@ -48,7 +49,9 @@ const BundlesScreen: FC = () => {
 export const App: FC<AppProps> = ({ routerBase }) => {
   return (
     <Router base={routerBase}>
-      <BundlesScreen />
+      <PlaceholderRouteGuard>
+        <BundlesScreen />
+      </PlaceholderRouteGuard>
     </Router>
   )
 }

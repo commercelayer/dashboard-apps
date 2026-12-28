@@ -17,6 +17,7 @@
     "@commercelayer/app-elements": "catalog:",
     "@commercelayer/sdk": "catalog:",
     "@hookform/resolvers": "catalog:",
+    "dashboard-apps-common": "workspace:*",
     "lodash-es": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",

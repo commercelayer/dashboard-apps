@@ -1,3 +1,4 @@
+import { PlaceholderRouteGuard } from "dashboard-apps-common/src/components/PlaceholderRouteGuard"
 import type { FC } from "react"
 import { Route, Router, Switch } from "wouter"
 import { ErrorNotFound } from "#components/ErrorNotFound"
@@ -14,23 +15,25 @@ interface AppProps {
 export const App: FC<AppProps> = ({ routerBase }) => {
   return (
     <Router base={routerBase}>
-      <Switch>
-        <Route path={appRoutes.list.path}>
-          <WebhooksList />
-        </Route>
-        <Route path={appRoutes.newWebhook.path}>
-          <WebhookCreate />
-        </Route>
-        <Route path={appRoutes.editWebhook.path}>
-          <WebhookEdit />
-        </Route>
-        <Route path={appRoutes.details.path}>
-          <WebhookDetails />
-        </Route>
-        <Route>
-          <ErrorNotFound />
-        </Route>
-      </Switch>
+      <PlaceholderRouteGuard>
+        <Switch>
+          <Route path={appRoutes.list.path}>
+            <WebhooksList />
+          </Route>
+          <Route path={appRoutes.newWebhook.path}>
+            <WebhookCreate />
+          </Route>
+          <Route path={appRoutes.editWebhook.path}>
+            <WebhookEdit />
+          </Route>
+          <Route path={appRoutes.details.path}>
+            <WebhookDetails />
+          </Route>
+          <Route>
+            <ErrorNotFound />
+          </Route>
+        </Switch>
+      </PlaceholderRouteGuard>
     </Router>
   )
 }

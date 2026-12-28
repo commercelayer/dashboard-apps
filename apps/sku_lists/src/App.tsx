@@ -1,3 +1,4 @@
+import { PlaceholderRouteGuard } from "dashboard-apps-common/src/components/PlaceholderRouteGuard"
 import type { FC } from "react"
 import { Redirect, Route, Router, Switch, useRoute, useSearch } from "wouter"
 import { ErrorNotFound } from "#pages/ErrorNotFound"
@@ -69,7 +70,9 @@ interface AppProps {
 export const App: FC<AppProps> = ({ routerBase }) => {
   return (
     <Router base={routerBase}>
-      <SkuListsScreen />
+      <PlaceholderRouteGuard>
+        <SkuListsScreen />
+      </PlaceholderRouteGuard>
     </Router>
   )
 }
