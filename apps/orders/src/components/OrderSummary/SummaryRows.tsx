@@ -7,6 +7,7 @@ import {
   useCoreSdkProvider,
   useTokenProvider,
   useTranslation,
+  withSkeletonTemplate,
 } from "@commercelayer/app-elements"
 import type { GiftCard, Order } from "@commercelayer/sdk"
 import { useEffect, useMemo, useState } from "react"
@@ -22,10 +23,10 @@ import {
   renderTotalRowAmount,
 } from "./utils"
 
-export const SummaryRows: React.FC<{ order: Order; editable: boolean }> = ({
-  order,
-  editable = false,
-}) => {
+export const SummaryRows = withSkeletonTemplate<{
+  order: Order
+  editable: boolean
+}>(({ order, editable = false }) => {
   const { canUser } = useTokenProvider()
   const { mutateOrder } = useOrderDetails(order.id)
   const { t } = useTranslation()
@@ -174,7 +175,7 @@ export const SummaryRows: React.FC<{ order: Order; editable: boolean }> = ({
       })}
     </>
   )
-}
+})
 
 /**
  * This component is responsible for rendering a valid given gift card code,
