@@ -71,7 +71,11 @@ export function ResourceInfoBlocks({
           " print:hidden"
         }
       >
-        <ResourceDetails resource={resource} onUpdated={onUpdated} />
+        <ResourceDetails
+          resource={resource}
+          isLoading={!canFetchRelated}
+          onUpdated={onUpdated}
+        />
       </div>
     </div>
   )
