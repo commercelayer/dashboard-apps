@@ -1,4 +1,5 @@
 import type { FiltersInstructions } from "@commercelayer/app-elements"
+import { expiredAsOfNow, getExpiresAtLteqFilter } from "#data/giftCardStatus"
 import { listableStatuses } from "#data/tabs"
 
 export const instructions: FiltersInstructions = [
@@ -41,6 +42,23 @@ export const instructions: FiltersInstructions = [
           { value: "active", label: "Active" },
           { value: "redeemed", label: "Redeemed" },
         ],
+      },
+    },
+  },
+  {
+    label: "Expired",
+    type: "options",
+    // only the Expired tab sets it, so there is no field to show
+    hidden: true,
+    sdk: {
+      predicate: "expires_at_lteq",
+      parseFormValue: (value) => getExpiresAtLteqFilter(value),
+    },
+    render: {
+      component: "inputToggleButton",
+      props: {
+        mode: "single",
+        options: [{ value: expiredAsOfNow, label: "Expired", isHidden: true }],
       },
     },
   },

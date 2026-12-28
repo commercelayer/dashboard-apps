@@ -27,3 +27,36 @@ export function isGiftCardExpired(
 ): boolean {
   return giftCard.expires_at != null && new Date(giftCard.expires_at) <= now
 }
+
+/**
+ * Statuses an expired gift card can have: the same ones
+ * `getGiftCardDisplayStatus` badges as expired.
+ */
+export const expirableStatuses = [
+  "inactive",
+  "active",
+] as const satisfies ReadonlyArray<GiftCard["status"]>
+
+/**
+ * The value the url carries for the `expires_at_lteq` filter. It stands for the
+ * moment the list is fetched, so a refresh or a shared link does not freeze the
+ * date the tab was opened at.
+ */
+export const expiredAsOfNow = "now"
+
+/**
+ * The `expires_at_lteq` value sent to the API: the current time when the url
+ * asks for cards expired as of now, nothing otherwise. Kept in step with
+ * `isGiftCardExpired`, which also counts a card expiring right now as expired.
+ */
+export function getExpiresAtLteqFilter(
+  formValue: unknown,
+  now: Date = new Date(),
+): string | undefined {
+  const values = Array.isArray(formValue) ? formValue : [formValue]
+  if (!values.includes(expiredAsOfNow)) {
+    return undefined
+  }
+
+  return now.toISOString()
+}
