@@ -14,6 +14,7 @@ export function SelectTagComponent(): React.JSX.Element {
   return (
     <HookedInputSelect
       name="value"
+      aria-label="Tags"
       placeholder="Search..."
       menuFooterText={
         tags != null && tags.meta.recordCount > 25

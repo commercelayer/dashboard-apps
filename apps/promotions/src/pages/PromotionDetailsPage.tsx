@@ -317,6 +317,7 @@ function SectionCheck({
         >
           <Input
             name="orderId"
+            aria-label="Order ID"
             placeholder="Order id"
             style={{ paddingTop: "6px", paddingBottom: "6px" }}
           />
@@ -710,7 +711,10 @@ const SectionActivationRules = withSkeletonTemplate<{
                               </>
                             }
                             dropdownLabel={
-                              <Button variant="circle">
+                              <Button
+                                variant="circle"
+                                aria-label="Rule actions"
+                              >
                                 <Icon name="dotsThree" size={24} />
                               </Button>
                             }

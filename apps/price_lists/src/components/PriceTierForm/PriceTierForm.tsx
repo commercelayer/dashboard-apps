@@ -99,6 +99,7 @@ export function PriceTierForm({
                 <Grid columns="auto" alignItems="start">
                   <HookedInputSelect
                     name="up_to"
+                    aria-label="Frequency up to"
                     initialValues={getFrequenciesForSelect().map(
                       ({ value, label }) => ({
                         value,
@@ -111,6 +112,7 @@ export function PriceTierForm({
                     <HookedInput
                       type="number"
                       name="up_to_days"
+                      aria-label="Custom frequency"
                       suffix="days"
                     />
                   )}

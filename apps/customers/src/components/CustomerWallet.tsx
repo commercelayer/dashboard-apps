@@ -71,6 +71,7 @@ const CustomerWalletItem = withSkeletonTemplate<{
   const { canUser } = useTokenProvider()
   const { sdkClient } = useCoreSdkProvider()
   const { show: showDeleteDialog, ConfirmDialog } = useConfirmDialog()
+  const { t } = useTranslation()
 
   return (
     <Spacer bottom="4">
@@ -80,6 +81,7 @@ const CustomerWalletItem = withSkeletonTemplate<{
           canUser("destroy", "customer_payment_sources") ? (
             <button
               type="button"
+              aria-label={t("common.delete")}
               onClick={() => {
                 showDeleteDialog()
               }}
@@ -123,6 +125,7 @@ function CustomerPaymentWalletItem({
   const { canUser } = useTokenProvider()
   const { sdkClient } = useCoreSdkProvider()
   const { show: showCancelDialog, ConfirmDialog } = useConfirmDialog()
+  const { t } = useTranslation()
   const canCancel = canUser("update", "payment_wallets")
 
   return (
@@ -131,7 +134,11 @@ function CustomerPaymentWalletItem({
         wallet={paymentWallet}
         actionButton={
           canCancel ? (
-            <button type="button" onClick={showCancelDialog}>
+            <button
+              type="button"
+              aria-label={t("common.remove")}
+              onClick={showCancelDialog}
+            >
               <Icon name="trash" size={18} />
             </button>
           ) : null

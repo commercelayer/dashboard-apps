@@ -122,6 +122,7 @@ const OptionInputReason: FC<{
       }))}
       isCreatable
       isClearable
+      aria-label={`Return reason for ${item.name ?? ""}`}
       placeholder="Select or add a reason (optional)"
       menuPortalTarget={document.body}
       onSelect={(selected) => {
@@ -139,6 +140,7 @@ const OptionInputReason: FC<{
   ) : (
     <Input
       value={reason}
+      aria-label={`Return reason for ${item.name ?? ""}`}
       placeholder="Add a reason (optional)"
       onChange={(e) => {
         setReason(e.target.value)

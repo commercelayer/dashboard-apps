@@ -16,6 +16,7 @@ export function SelectSkuListComponent(): React.JSX.Element {
   return (
     <HookedInputSelect
       name="value"
+      aria-label="SKU list"
       placeholder="Search..."
       menuFooterText={
         skuLists != null && skuLists.meta.recordCount > 25

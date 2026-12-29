@@ -168,6 +168,7 @@ export function usePaymentRefundModal({
           <Spacer bottom="8">
             <HookedInputSelect
               name="paymentCaptureId"
+              aria-label="Payment capture"
               initialValues={targets.map((target) => ({
                 value: target.capture.id,
                 label: getCaptureLabel(target, user?.timezone),

@@ -222,6 +222,7 @@ export function LinkForm({
                 <HookedInputSelect
                   name="stockLocation"
                   label={undefined}
+                  aria-label="Stock location"
                   initialValues={[
                     defaultStockLocation,
                     ...(stockLocations != null

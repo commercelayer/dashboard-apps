@@ -307,6 +307,7 @@ export const CouponGeneratorModal: FC<CouponGeneratorModalProps> = ({
                   >
                     <HookedInputSelect
                       name="codeLength"
+                      aria-label="Code length"
                       initialValues={[
                         {
                           label: `${minCodeLength} characters`,
@@ -318,6 +319,7 @@ export const CouponGeneratorModal: FC<CouponGeneratorModalProps> = ({
                     />
                     <HookedInputSelect
                       name="case"
+                      aria-label="Letter case"
                       initialValues={[
                         { label: "Uppercase", value: "upper" },
                         { label: "Lowercase", value: "lower" },
@@ -327,7 +329,11 @@ export const CouponGeneratorModal: FC<CouponGeneratorModalProps> = ({
                   </div>
                 </Spacer>
                 <Spacer bottom="2">
-                  <HookedInput name="prefix" placeholder="Prefix (optional)" />
+                  <HookedInput
+                    name="prefix"
+                    aria-label="Prefix (optional)"
+                    placeholder="Prefix (optional)"
+                  />
                 </Spacer>
                 <div
                   style={{
@@ -371,6 +377,7 @@ export const CouponGeneratorModal: FC<CouponGeneratorModalProps> = ({
                   checkedElement={
                     <HookedInput
                       name="usageLimit"
+                      aria-label="Usage limit"
                       placeholder="max usage"
                       type="number"
                       min={0}

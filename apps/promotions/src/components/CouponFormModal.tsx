@@ -172,6 +172,7 @@ export const CouponFormModal: FC<CouponFormModalProps> = ({
                 <HookedInput
                   type="number"
                   name="usage_limit"
+                  aria-label="Usage limit"
                   placeholder="max usage"
                   min={1}
                   step={1}
@@ -192,6 +193,7 @@ export const CouponFormModal: FC<CouponFormModalProps> = ({
               <HookedInput
                 type="email"
                 name="recipient_email"
+                aria-label="Customer email"
                 placeholder="Customer email"
               />
             }

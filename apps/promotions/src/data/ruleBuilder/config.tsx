@@ -88,6 +88,7 @@ export const ruleBuilderConfig: RuleBuilderConfig = {
     Component: () => (
       <HookedInputSelect
         name="value"
+        aria-label="Customer status"
         placeholder="Select..."
         initialValues={[
           { label: "Prospect", value: "prospect" },
@@ -119,7 +120,7 @@ export const ruleBuilderConfig: RuleBuilderConfig = {
     rel: null,
     label: "Customer email",
     operators: [matchers.end_any],
-    Component: () => <HookedInput name="value" />,
+    Component: () => <HookedInput name="value" aria-label="Customer email" />,
     isAvailable() {
       return true
     },
@@ -129,7 +130,9 @@ export const ruleBuilderConfig: RuleBuilderConfig = {
     rel: null,
     label: "Customer subscription",
     operators: [matchers.in, matchers.not_in],
-    Component: () => <HookedInput name="value" />,
+    Component: () => (
+      <HookedInput name="value" aria-label="Customer subscription" />
+    ),
     isAvailable() {
       return true
     },
@@ -148,6 +151,7 @@ export const ruleBuilderConfig: RuleBuilderConfig = {
           <Spacer top="4">
             <HookedInputSelect
               name="all_skus"
+              aria-label="SKU list match"
               initialValues={[
                 { label: "Active for any SKU in the SKU list", value: "any" },
                 { label: "Active for all SKUs in the SKU list", value: "all" },
@@ -160,6 +164,7 @@ export const ruleBuilderConfig: RuleBuilderConfig = {
                   type="number"
                   min={0}
                   name="min_quantity"
+                  aria-label="Minimum quantity"
                   suffix={<Text variant="info">SKUs in the SKU list</Text>}
                 />
               </Spacer>

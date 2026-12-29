@@ -237,6 +237,7 @@ function useRuleBuilderFormFields(
         isSearchable={false}
         initialValues={operatorInitialValues}
         name="operator"
+        aria-label="Operator"
       />
     ) : null
 
@@ -262,6 +263,7 @@ function useRuleBuilderFormFields(
         isSearchable={false}
         initialValues={parameterInitialValues}
         name="parameter"
+        aria-label="Condition"
       />
     ),
     otherInputs: [

@@ -128,7 +128,7 @@ export const LinkListRow = ({
             </>
           }
           dropdownLabel={
-            <Button variant="circle">
+            <Button variant="circle" aria-label="Link actions">
               <Icon name="dotsThree" size={24} />
             </Button>
           }
