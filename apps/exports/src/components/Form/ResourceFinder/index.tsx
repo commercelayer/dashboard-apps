@@ -4,7 +4,7 @@ import {
   Label,
   type PossibleSelectValue,
 } from "@commercelayer/app-elements"
-import { useEffect, useState } from "react"
+import { useEffect, useId, useState } from "react"
 import type {
   SearchableResource,
   SearchParams,
@@ -43,6 +43,7 @@ export function ResourceFinder<ResType extends SearchableResource>({
   fieldForValue,
   fieldForLabel,
 }: Props<ResType>): React.JSX.Element {
+  const inputId = useId()
   const [isLoading, setIsLoading] = useState(true)
   const [initialValues, setInitialValues] = useState<InputSelectValue[]>([])
   useEffect(() => {
@@ -65,8 +66,11 @@ export function ResourceFinder<ResType extends SearchableResource>({
   }, [resourceType])
   return (
     <div>
-      <Label gap>{label}</Label>
+      <Label gap htmlFor={inputId}>
+        {label}
+      </Label>
       <InputSelect
+        inputId={inputId}
         initialValues={initialValues}
         placeholder={placeholder}
         isLoading={isLoading}

@@ -51,6 +51,7 @@ export const ListItemSkuListItem = withSkeletonTemplate<Props>(
           <div className="flex items-center gap-4">
             {canUser("update", "sku_list_items") && !hasBundles ? (
               <InputSpinner
+                aria-label={`Quantity of ${resource.sku?.name ?? ""}`}
                 defaultValue={resource?.quantity ?? 1}
                 min={1}
                 onChange={debounce((newQuantity) => {
@@ -71,6 +72,7 @@ export const ListItemSkuListItem = withSkeletonTemplate<Props>(
               <button
                 className="rounded"
                 type="button"
+                aria-label={`Remove ${resource.sku?.name ?? ""}`}
                 onClick={() => {
                   if (resource != null) {
                     void sdkClient.sku_list_items

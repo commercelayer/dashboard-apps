@@ -31,6 +31,7 @@ export function SelectCurrencyComponent({
   return (
     <HookedInputSelect
       name="value"
+      aria-label="Currencies"
       placeholder="Search..."
       initialValues={currencyValues}
       isMulti

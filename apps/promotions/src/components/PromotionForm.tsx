@@ -175,6 +175,7 @@ export function PromotionForm({
                       type="number"
                       min={1}
                       name="priority"
+                      aria-label="Priority"
                       suffix="index"
                       hint={{
                         text: (

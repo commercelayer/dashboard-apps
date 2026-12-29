@@ -26,6 +26,7 @@ export const ListItemSku = withSkeletonTemplate<Props>(
         icon={
           <Grid columns="auto" alignItems="center">
             <InputCheckbox
+              aria-label={resource.name}
               checked={isSelected}
               onChange={(e) => {
                 e.stopPropagation()

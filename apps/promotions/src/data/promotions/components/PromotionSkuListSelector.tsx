@@ -92,6 +92,7 @@ const HookedInternalPromotionSkuListSelector: React.FC<{
     <HookedInputSelect
       name={name}
       label={label}
+      aria-label={getSkuListAriaLabel(label)}
       isClearable
       hint={{
         text: hint,
@@ -146,4 +147,15 @@ function toInputSelectValues(
     label: name,
     value: id,
   }))
+}
+
+/**
+ * Names the select when it shows no label, so it is never announced unnamed.
+ */
+function getSkuListAriaLabel(label?: string): string | undefined {
+  if (label != null) {
+    return undefined
+  }
+
+  return "SKU list"
 }

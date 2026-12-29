@@ -14,5 +14,11 @@ export function InputCurrencyComponent({
     return null
   }
 
-  return <HookedInputCurrency name="value" currencyCode={currencyCode} />
+  return (
+    <HookedInputCurrency
+      name="value"
+      aria-label="Amount"
+      currencyCode={currencyCode}
+    />
+  )
 }

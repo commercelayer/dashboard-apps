@@ -178,6 +178,7 @@ export function SkuForm({
               />
               <div className="mt-8">
                 <ButtonImageSelect
+                  aria-label="Select image"
                   img={
                     skuFormWatchedImageUrl != null &&
                     skuFormWatchedImageUrl.length > 0
@@ -207,6 +208,7 @@ export function SkuForm({
               <HookedInput name="weight" label="Weight" />
               <HookedInputSelect
                 name="unitOfWeight"
+                aria-label="Unit of weight"
                 initialValues={unitsOfWeightForSelect.map(
                   ({ value, label }) => ({
                     value,
@@ -329,6 +331,7 @@ export function SkuForm({
                 />
                 <button
                   type="button"
+                  aria-label="Clear image url"
                   className="block text-black absolute bg-white cursor-pointer"
                   style={{
                     right: "16px",

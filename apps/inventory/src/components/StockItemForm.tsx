@@ -99,6 +99,7 @@ export function StockItemForm({
                 >
                   <HookedInputSelect
                     name="item"
+                    aria-label="SKU"
                     initialValues={[]}
                     placeholder="Select an SKU"
                     onSelect={() => {}}

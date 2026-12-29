@@ -25,6 +25,7 @@ export function SelectMarketComponent({
     <HookedInputSelect
       key={currencyCodes.join(",")}
       name="value"
+      aria-label="Markets"
       placeholder="Search..."
       menuFooterText={
         markets != null && markets.meta.recordCount > 25

@@ -15,6 +15,7 @@ export function SkuListsSelect({
   return (
     <HookedInputSelect
       name="sku_list"
+      aria-label="SKU list"
       placeholder="All SKU lists with manual items..."
       initialValues={options.map(({ id, name }) => ({
         value: id,

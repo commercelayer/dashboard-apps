@@ -164,6 +164,7 @@ export function BundleForm({
               />
               <div className="mt-8">
                 <ButtonImageSelect
+                  aria-label="Select image"
                   img={
                     bundleFormWatchedImageUrl != null &&
                     bundleFormWatchedImageUrl.length > 0
@@ -286,6 +287,7 @@ export function BundleForm({
                 />
                 <button
                   type="button"
+                  aria-label="Clear image url"
                   className="block text-black absolute bg-white cursor-pointer"
                   style={{
                     right: "16px",

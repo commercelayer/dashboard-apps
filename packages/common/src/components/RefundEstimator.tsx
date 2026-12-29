@@ -377,10 +377,10 @@ function LineItemRow({
       </Td>
       <Td style={{ borderStyle: "dashed", fontSize: "1rem" }}>
         <InputSpinner
+          aria-label={`Quantity of ${lineItem.name ?? ""}`}
           defaultValue={lineItem.quantity}
           min={1}
           max={lineItem.quantity}
-          disableKeyboard
           disabled={!checked}
           onChange={(newQuantity) => {
             setQuantity(newQuantity)

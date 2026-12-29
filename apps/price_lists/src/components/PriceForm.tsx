@@ -114,6 +114,7 @@ export function PriceForm({
                 >
                   <HookedInputSelect
                     name="item"
+                    aria-label="SKU"
                     initialValues={[]}
                     placeholder="Select an SKU"
                     onSelect={() => {}}
