@@ -1,5 +1,6 @@
 import type { FormFullValues } from "@commercelayer/app-elements"
 import type { GiftCard } from "@commercelayer/sdk"
+import { expirableStatuses, expiredAsOfNow } from "#data/giftCardStatus"
 
 export interface GiftCardTab {
   /** Tab label, intentionally not localized */
@@ -21,11 +22,12 @@ export const listableStatuses = [
 ] as const satisfies ReadonlyArray<GiftCard["status"]>
 
 /**
- * The tabs of the gift cards entry page, one per API status.
+ * The tabs of the gift cards entry page: one per API status, plus Expired.
  *
- * Expired is deliberately not a tab: the API has no such status (see
- * `getGiftCardDisplayStatus`), so an expired card still appears under its own
- * status, badged as expired.
+ * The API has no expired status (see `getGiftCardDisplayStatus`), so the
+ * Expired tab filters by expiry date instead, and an expired card also stays
+ * under its own status tab, badged as expired. Expired lists only the statuses
+ * badged as expired, so every row in it reads the same.
  */
 export const giftCardTabs: GiftCardTab[] = [
   {
@@ -54,6 +56,14 @@ export const giftCardTabs: GiftCardTab[] = [
     formValues: {
       status_in: ["redeemed"],
       viewTitle: "Redeemed",
+    },
+  },
+  {
+    label: "Expired",
+    formValues: {
+      status_in: [...expirableStatuses],
+      expires_at_lteq: [expiredAsOfNow],
+      viewTitle: "Expired",
     },
   },
 ]
